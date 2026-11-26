@@ -201,6 +201,8 @@ const EVAL_DOMAIN_TERMS = [
   "parcel locker", "pickup code",
   // Evals 42, 44 and 45.
   "daycare", "puppy", "puppies", "ballot", "voter", "delay notice", "departure",
+  // Eval 46.
+  "loan reminder", "library loan", "overdue", "renewal",
 ];
 
 /**
