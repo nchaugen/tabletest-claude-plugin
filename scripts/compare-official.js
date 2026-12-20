@@ -13,7 +13,11 @@
  * A delta is only attributable to the change you made if the before-draw was generated at the state
  * just before it; iteration-88's were four repairs older, and nothing in the report said so.
  *
- * Usage: node scripts/compare-official.js --skill tabletest --iteration 89
+ * A variant run (`--variant next --iteration 2`) is read from `iterations/<skill>/<variant>/` and
+ * compared against every official iteration: a variant numbers its own iterations, so its number
+ * names no official iteration to leave out.
+ *
+ * Usage: node scripts/compare-official.js --skill tabletest --iteration 89 [--variant next]
  */
 
 const fs = require("fs");
@@ -102,12 +106,25 @@ function scoreOf(entry) {
   return `${results.assertions_passed}/${results.assertions_total}`;
 }
 
-function report(skill, iteration) {
-  const benchPath = path.join(repoRoot, "iterations", skill, `iteration-${iteration}`, "benchmark.json");
+/**
+ * Where a run's benchmark is stored, and which official iteration the run itself occupies. A
+ * variant run occupies none, so every official iteration is its baseline.
+ */
+function runLocation(skill, iteration, variant) {
+  const parts = variant ? [skill, variant] : [skill];
+  return {
+    benchPath: path.join(repoRoot, "iterations", ...parts, `iteration-${iteration}`, "benchmark.json"),
+    officialIteration: variant ? null : iteration,
+    label: variant ? `${skill} ${variant} iteration ${iteration}` : `${skill} iteration ${iteration}`,
+  };
+}
+
+function report(skill, iteration, variant = null) {
+  const { benchPath, officialIteration, label } = runLocation(skill, iteration, variant);
   if (!fs.existsSync(benchPath)) throw new Error(`No benchmark at ${benchPath}`);
   const benchmark = JSON.parse(fs.readFileSync(benchPath, "utf-8"));
-  const baseline = loadOfficialBenchmark(repoRoot, skill, { excludeIteration: iteration });
-  if (!baseline) throw new Error(`No official baseline for ${skill} outside iteration ${iteration}`);
+  const baseline = loadOfficialBenchmark(repoRoot, skill, { excludeIteration: officialIteration });
+  if (!baseline) throw new Error(`No official baseline for ${label}`);
 
   const { moved, notComparable, comparableEvals, totalEvals } = comparisonAgainst(benchmark, baseline);
   const pairs = baselinePairs(skill, benchmark, baseline);
@@ -115,7 +132,7 @@ function report(skill, iteration) {
   const baselineById = new Map(baseline.evals.map((entry) => [entry.id, entry]));
 
   const lines = [];
-  lines.push(`${skill} iteration ${iteration} vs merged official baseline (newest stored result per eval)`);
+  lines.push(`${label} vs merged official baseline (newest stored result per eval)`);
   lines.push(`skill under test: ${runDigest} (${(benchmark.skill_commit || "").slice(0, 7)})`);
   lines.push("");
   lines.push(`${comparableEvals} of ${totalEvals} evals comparable.`);
@@ -129,7 +146,7 @@ function report(skill, iteration) {
     const state = pair.baselineDigest === runDigest ? "same skill state" : `skill ${pair.baselineDigest}`;
     lines.push(`${entry.id}  ${scoreOf(before) || "—"} → ${scoreOf(entry) || "—"}   before: ${pair.from || "none"}, ${state}`);
     const withBaseRate = (slot) => {
-      const prior = priorVerdicts(skill, entry.id, entry.fingerprint, slot.assertion, iteration);
+      const prior = priorVerdicts(skill, entry.id, entry.fingerprint, slot.assertion, officialIteration);
       return `${slot.assertion}  (${baseRateNote(prior)})`;
     };
     for (const slot of movedHere.filter((slot) => slot.direction === "won")) lines.push(`   won   ${withBaseRate(slot)}`);
@@ -147,22 +164,35 @@ function report(skill, iteration) {
   return lines.join("\n");
 }
 
+const USAGE = "Usage: node scripts/compare-official.js --skill SKILL --iteration N [--variant NAME]";
+const FLAGS = { "--skill": "skill", "--iteration": "iteration", "--variant": "variant" };
+
+/**
+ * The run to report on. An argument that is not a known flag with a value is refused: a flag that
+ * is dropped silently gives a report on a different run than the one asked for.
+ */
 function parseArgs(argv) {
-  const args = { skill: null, iteration: null };
-  for (let i = 0; i < argv.length; i += 1) {
-    if (argv[i] === "--skill") args.skill = argv[i + 1];
-    if (argv[i] === "--iteration") args.iteration = argv[i + 1];
+  const args = { skill: null, iteration: null, variant: null };
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = FLAGS[argv[i]];
+    if (!name) throw new Error(`Unknown argument: ${argv[i]}`);
+    if (argv[i + 1] === undefined || argv[i + 1].startsWith("--")) throw new Error(`${argv[i]} needs a value`);
+    args[name] = argv[i + 1];
   }
+  if (!args.skill || !args.iteration) throw new Error("--skill and --iteration are required");
   return args;
 }
 
 if (require.main === module) {
-  const args = parseArgs(process.argv.slice(2));
-  if (!args.skill || !args.iteration) {
-    console.error("Usage: node scripts/compare-official.js --skill SKILL --iteration N");
+  try {
+    const args = parseArgs(process.argv.slice(2));
+    console.log(report(args.skill, args.iteration, args.variant));
+  } catch (error) {
+    console.error(`${error.message}\n${USAGE}`);
     process.exit(1);
   }
-  console.log(report(args.skill, args.iteration));
 }
 
-module.exports = { confoundedEvals, baselinePairs, scoreOf, parseArgs, priorVerdicts, baseRateNote };
+module.exports = {
+  confoundedEvals, baselinePairs, scoreOf, parseArgs, priorVerdicts, baseRateNote, runLocation, report,
+};

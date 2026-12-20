@@ -1,7 +1,7 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 
-const { confoundedEvals, scoreOf, parseArgs, priorVerdicts, baseRateNote } = require("./compare-official.js");
+const { confoundedEvals, scoreOf, parseArgs, priorVerdicts, baseRateNote, runLocation, report } = require("./compare-official.js");
 const { loadOfficialBenchmark } = require("./run-evals.js");
 const path = require("path");
 
@@ -89,10 +89,48 @@ describe("priorVerdicts", () => {
 });
 
 describe("parseArgs", () => {
-  test("reads the skill and iteration", () => {
+  test("reads the skill and iteration of an official run", () => {
     assert.deepEqual(parseArgs(["--skill", "tabletest", "--iteration", "89"]), {
       skill: "tabletest",
       iteration: "89",
+      variant: null,
     });
+  });
+
+  test("reads the variant of a variant run", () => {
+    assert.equal(parseArgs(["--skill", "tabletest", "--variant", "next", "--iteration", "2"]).variant, "next");
+  });
+
+  test("refuses an unknown flag", () => {
+    assert.throws(() => parseArgs(["--skill", "tabletest", "--iteration", "2", "--varient", "next"]), /Unknown argument: --varient/);
+  });
+
+  test("refuses a flag without a value", () => {
+    assert.throws(() => parseArgs(["--skill", "tabletest", "--iteration"]), /--iteration needs a value/);
+    assert.throws(() => parseArgs(["--skill", "--iteration", "2"]), /--skill needs a value/);
+  });
+
+  test("refuses a run without a skill or an iteration", () => {
+    assert.throws(() => parseArgs(["--skill", "tabletest"]), /--skill and --iteration are required/);
+  });
+});
+
+describe("runLocation", () => {
+  test("reads an official run from the skill's folder and leaves that iteration out of the baseline", () => {
+    const location = runLocation("tabletest", "89", null);
+    assert.ok(location.benchPath.endsWith(path.join("iterations", "tabletest", "iteration-89", "benchmark.json")));
+    assert.equal(location.officialIteration, "89");
+  });
+
+  test("reads a variant run from the variant's folder and leaves no official iteration out", () => {
+    const location = runLocation("tabletest", "2", "next");
+    assert.ok(location.benchPath.endsWith(path.join("iterations", "tabletest", "next", "iteration-2", "benchmark.json")));
+    assert.equal(location.officialIteration, null);
+  });
+});
+
+describe("report", () => {
+  test("names the variant run it compares", () => {
+    assert.match(report("tabletest", "3", "next"), /^tabletest next iteration 3 vs merged official baseline/);
   });
 });
