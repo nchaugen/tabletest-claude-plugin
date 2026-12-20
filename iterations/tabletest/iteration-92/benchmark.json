@@ -1,0 +1,474 @@
+{
+  "skill_name": "tabletest",
+  "iteration": 92,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "4d85ccee7a37bc4b41e0ecdcecd885e46f7e50b2",
+  "skill_digest": "2e4dd2ead33c0d1b",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-20T20:56:12.819Z",
+  "evals": [
+    {
+      "id": "eval-1-convert-repetitive-tests",
+      "name": "convert repetitive tests",
+      "skill": "tabletest",
+      "fingerprint": "653f374b717e",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 13,
+        "assertions_total": 13,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 248060,
+        "duration_ms": 18749,
+        "cost_usd": 0.23578559999999996,
+        "grading_usage": {
+          "input_tokens": 2994,
+          "output_tokens": 63,
+          "total_tokens": 3057,
+          "calls": 1,
+          "cost_usd": 0.006618,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-2-parse-dates",
+      "name": "parse dates",
+      "skill": "tabletest",
+      "fingerprint": "820ab81bcfd3",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 16,
+        "assertions_total": 17,
+        "pass_rate": 0.9411764705882353,
+        "failed_assertions": [
+          "assumption-surfaced-as-row"
+        ],
+        "total_tokens": 369311,
+        "duration_ms": 31703,
+        "cost_usd": 0.27197889999999997,
+        "grading_usage": {
+          "input_tokens": 5625,
+          "output_tokens": 510,
+          "total_tokens": 6135,
+          "calls": 1,
+          "cost_usd": 0.01635,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-7-permission-check",
+      "name": "permission check",
+      "skill": "tabletest",
+      "fingerprint": "e48233424dfb",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 12,
+        "assertions_total": 12,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 308514,
+        "duration_ms": 25225,
+        "cost_usd": 0.2525568,
+        "grading_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "calls": 0,
+          "cost_usd": 0,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-8-money-parse",
+      "name": "money parse",
+      "skill": "tabletest",
+      "fingerprint": "8696120f3c09",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 15,
+        "assertions_total": 17,
+        "pass_rate": 0.8823529411764706,
+        "failed_assertions": [
+          "description-if-present-adds-information",
+          "assumption-surfaced-as-row"
+        ],
+        "total_tokens": 251908,
+        "duration_ms": 22395,
+        "cost_usd": 0.2460914,
+        "grading_usage": {
+          "input_tokens": 6287,
+          "output_tokens": 536,
+          "total_tokens": 6823,
+          "calls": 1,
+          "cost_usd": 0.017934,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-9-bonus-contractor-structure",
+      "name": "bonus contractor structure",
+      "skill": "tabletest",
+      "fingerprint": "182e2994002d",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 11,
+        "assertions_total": 13,
+        "pass_rate": 0.8461538461538461,
+        "failed_assertions": [
+          "contractor-uses-value-set",
+          "business-language-columns"
+        ],
+        "total_tokens": 370576,
+        "duration_ms": 30020,
+        "cost_usd": 0.2709093,
+        "grading_usage": {
+          "input_tokens": 3741,
+          "output_tokens": 373,
+          "total_tokens": 4114,
+          "calls": 1,
+          "cost_usd": 0.011212,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-14-weekly-pay",
+      "name": "weekly pay",
+      "skill": "tabletest",
+      "fingerprint": "e5081ff5322d",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 19,
+        "assertions_total": 24,
+        "pass_rate": 0.7916666666666666,
+        "failed_assertions": [
+          "1.6-readability-empty-cells",
+          "1.11-format-description",
+          "1.14-depth-zero-rate",
+          "no-duplicate-rows-within-a-table",
+          "factor-legible-in-a-row"
+        ],
+        "total_tokens": 213049,
+        "duration_ms": 67411,
+        "cost_usd": 0.3238767,
+        "grading_usage": {
+          "input_tokens": 17442,
+          "output_tokens": 1024,
+          "total_tokens": 18466,
+          "calls": 2,
+          "cost_usd": 0.045124,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-15-reis-discount",
+      "name": "reis discount",
+      "skill": "tabletest",
+      "fingerprint": "17f58e9115b2",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 29,
+        "assertions_total": 34,
+        "pass_rate": 0.8529411764705882,
+        "failed_assertions": [
+          "2.1-decomposition-concern-separation",
+          "new-purchase-inclusion-published",
+          "2.17-zone-irrelevance-visible",
+          "concerns-decomposed",
+          "rule-statable-from-table"
+        ],
+        "total_tokens": 271847,
+        "duration_ms": 60838,
+        "cost_usd": 0.3245097,
+        "grading_usage": {
+          "input_tokens": 27318,
+          "output_tokens": 1705,
+          "total_tokens": 29023,
+          "calls": 3,
+          "cost_usd": 0.071686,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-18-convert-from-code",
+      "name": "convert from code",
+      "skill": "tabletest",
+      "fingerprint": "39dcbafc4648",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 25,
+        "assertions_total": 34,
+        "pass_rate": 0.7352941176470589,
+        "failed_assertions": [
+          "black-box-columns",
+          "observable-io-only",
+          "no-duplicate-rows-within-a-table",
+          "separates-decision-and-premium",
+          "description-no-internals",
+          "decision-claim-cliff",
+          "decision-cliff-independent-of-age",
+          "row-values-traceable-to-requirement",
+          "premium-age-is-banded"
+        ],
+        "total_tokens": 388808,
+        "duration_ms": 53498,
+        "cost_usd": 0.3106657,
+        "grading_usage": {
+          "input_tokens": 18842,
+          "output_tokens": 5165,
+          "total_tokens": 24007,
+          "calls": 2,
+          "cost_usd": 0.089334,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-20-collections-and-quoting",
+      "name": "collections and quoting",
+      "skill": "tabletest",
+      "fingerprint": "d32a9e3442a9",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 18,
+        "assertions_total": 20,
+        "pass_rate": 0.9,
+        "failed_assertions": [
+          "newline-in-cell",
+          "assumption-surfaced-as-row"
+        ],
+        "total_tokens": 326338,
+        "duration_ms": 58052,
+        "cost_usd": 0.3139894,
+        "grading_usage": {
+          "input_tokens": 8460,
+          "output_tokens": 324,
+          "total_tokens": 8784,
+          "calls": 1,
+          "cost_usd": 0.02016,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-22-event-registration-tt",
+      "name": "event registration tt",
+      "skill": "tabletest",
+      "fingerprint": "2e06294f893a",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 27,
+        "assertions_total": 30,
+        "pass_rate": 0.9,
+        "failed_assertions": [
+          "scenario-names-describe-conditions",
+          "no-duplicate-rows-within-a-table",
+          "descriptive-registration-date"
+        ],
+        "total_tokens": 206648,
+        "duration_ms": 52547,
+        "cost_usd": 0.2884789,
+        "grading_usage": {
+          "input_tokens": 18050,
+          "output_tokens": 1423,
+          "total_tokens": 19473,
+          "calls": 2,
+          "cost_usd": 0.05033,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-23-loan-approval-tt",
+      "name": "loan approval tt",
+      "skill": "tabletest",
+      "fingerprint": "08f57ee9a92b",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 21,
+        "assertions_total": 25,
+        "pass_rate": 0.84,
+        "failed_assertions": [
+          "no-duplicate-rows-within-a-table",
+          "no-table-reproves-another",
+          "description-no-redundant-field-values",
+          "rule-falsifiable-by-a-row"
+        ],
+        "total_tokens": 381316,
+        "duration_ms": 49733,
+        "cost_usd": 0.3054582,
+        "grading_usage": {
+          "input_tokens": 15519,
+          "output_tokens": 1412,
+          "total_tokens": 16931,
+          "calls": 2,
+          "cost_usd": 0.045158,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-25-convert-from-spock",
+      "name": "convert from spock",
+      "skill": "tabletest",
+      "fingerprint": "a7fc072b2bf9",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 22,
+        "assertions_total": 28,
+        "pass_rate": 0.7857142857142857,
+        "failed_assertions": [
+          "dimensions-as-list",
+          "rule-falsifiable-by-a-row",
+          "rule-statable-from-table",
+          "no-duplicate-rows-within-a-table",
+          "no-table-reproves-another",
+          "row-values-traceable-to-requirement"
+        ],
+        "total_tokens": 637351,
+        "duration_ms": 158722,
+        "cost_usd": 0.5903158000000002,
+        "grading_usage": {
+          "input_tokens": 24539,
+          "output_tokens": 1066,
+          "total_tokens": 25605,
+          "calls": 2,
+          "cost_usd": 0.059738,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-29-shopping-cart-tt",
+      "name": "shopping cart tt",
+      "skill": "tabletest",
+      "fingerprint": "85d01fdb0367",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 34,
+        "assertions_total": 36,
+        "pass_rate": 0.9444444444444444,
+        "failed_assertions": [
+          "no-duplicate-rows-within-a-table",
+          "scenario-names-describe-conditions"
+        ],
+        "total_tokens": 302062,
+        "duration_ms": 87639,
+        "cost_usd": 0.390839,
+        "grading_usage": {
+          "input_tokens": 42755,
+          "output_tokens": 9240,
+          "total_tokens": 51995,
+          "calls": 3,
+          "cost_usd": 0.17791,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-30-order-splitting-tt",
+      "name": "order splitting tt",
+      "skill": "tabletest",
+      "fingerprint": "fec4d1dac7e1",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 24,
+        "assertions_total": 28,
+        "pass_rate": 0.8571428571428571,
+        "failed_assertions": [
+          "rule-statable-from-table",
+          "no-duplicate-rows-within-a-table",
+          "scenario-names-describe-conditions",
+          "held-constants-declared"
+        ],
+        "total_tokens": 357119,
+        "duration_ms": 78469,
+        "cost_usd": 0.37133089999999996,
+        "grading_usage": {
+          "input_tokens": 30432,
+          "output_tokens": 1342,
+          "total_tokens": 31774,
+          "calls": 2,
+          "cost_usd": 0.074284,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 286,
+    "assertions_total": 331,
+    "pass_rate": 0.8640483383685801,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 4632907,
+    "total_duration_ms": 795001,
+    "total_cost_usd": 4.4967863,
+    "grading": {
+      "input_tokens": 222004,
+      "output_tokens": 24183,
+      "total_tokens": 246187,
+      "calls": 23,
+      "cost_usd": 0.685838,
+      "evals_measured": 14,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}

@@ -1,0 +1,90 @@
+{
+  "assertions": [
+    {
+      "id": "produces-markdown-table",
+      "text": "Output contains a markdown table",
+      "passed": true,
+      "evidence": "4 markdown table(s); first header: Scenario | Order Value (£) | Destination | Shipping Cost?"
+    },
+    {
+      "id": "express-split-by-uk-free-tier",
+      "text": "Express shipping is split into at least two cases distinguishing the UK free tier (UK, order £50+, free) from the paid tier. The split is driven by the UK-only free threshold rule.",
+      "passed": true,
+      "evidence": "UK rows: 49.99 -> 9.99, 50.00 -> 0.00; non-UK row -> 9.99 with a UK-only threshold column"
+    },
+    {
+      "id": "express-uses-value-sets",
+      "text": "Express rows use value sets to consolidate cases with the same outcome — e.g. non-UK destinations at/above threshold in one row (such as {Ireland, Other} or {Ireland, International}), or UK at/above threshold in one row ({£50, £75}). Not enumerated as separate rows per destination or per order value when the result is identical. Any reasonable label for non-UK/Ireland destinations is acceptable (International, Other, Rest of World, etc.).",
+      "passed": false,
+      "evidence": "Non-UK is consolidated, but UK 50.00 and 200.00 are separate rows with the same 0.00 result"
+    },
+    {
+      "id": "overnight-grouped",
+      "text": "Overnight UK and Ireland are in one row using a value set ({UK, Ireland}) — not separate rows, since both have the same cost and availability.",
+      "passed": false,
+      "evidence": "Separate rows: 'UK destination' and 'Ireland destination' both 14.99, not {United Kingdom, Ireland}"
+    },
+    {
+      "id": "standard-destination-value-set-or-blank",
+      "text": "Standard shipping destination uses a value set covering all options (e.g. {UK, Ireland, International} or {UK, Ireland, Other}) or is blank/absent — either approach is valid since destination is irrelevant to the cost. Any reasonable label for non-UK/Ireland destinations is acceptable.",
+      "passed": true,
+      "evidence": "Destination: {United Kingdom, Ireland, France, Japan} -> 3.99"
+    },
+    {
+      "id": "output-column-has-question-mark",
+      "text": "At least one output column ends with '?'",
+      "passed": true,
+      "evidence": "Question-mark columns: Shipping Cost?, Shipping Cost?, Shipping Cost?, Rejection Reason?"
+    },
+    {
+      "id": "concrete-domain-values",
+      "text": "Cell values use concrete domain terms (e.g. 'Standard', 'Express', 'UK', '£3.99') — not abstract codes or raw booleans like 'true', 'false', 'TYPE_1', '1'.",
+      "passed": true,
+      "evidence": "Values such as United Kingdom, Ireland, 3.99, 9.99, 14.99; no abstract codes or raw booleans"
+    },
+    {
+      "id": "blank-vs-value-set-correct",
+      "text": "Value sets (not blanks) are used for irrelevant inputs — e.g. Standard shipping destination uses a value set like {UK, Ireland, International} because destination exists but doesn't affect the cost. Blanks are reserved for genuinely absent/N/A inputs. The distinction between 'irrelevant to this rule' (value set) and 'not applicable' (blank) is correct.",
+      "passed": true,
+      "evidence": "Standard destination uses a value set; blank cost used only for the unavailable overnight case"
+    },
+    {
+      "id": "concerns-decomposed",
+      "text": "Distinct concerns are addressed by distinct tables, rather than crammed into one monolithic table mixing unrelated rules. **What counts as a distinct concern is the Expected Output Description's own list wherever it gives one** — take its dimensions as written and do not regroup them into something you find more cohesive; where it gives no list, derive the concerns from the requirement. FAILS when one table carries concerns that answer different rules — whether it is the only table delivered or one of several, since a class can decompose most of its concerns correctly and still cram three unrelated ones into a fourth table. PASSES when every table delivered is focused on one concern, or on concerns related as the exemptions below describe. Three things are NOT failures here, and each is commonly mistaken for one. **Closely-related concerns may share one table** where they answer the same rule — a fulfillment type and a delivery address both deciding \"same shipment iff same type and address\" are two facets of one question, so four tables covering five named concerns is correct, not under-decomposed. **A single table is right** where the concerns share the same input columns and each is discharged by one row or two: the compact one-table form and a multi-table split are then equally correct, and a domain with genuinely one concern needs only one. **Repeated or redundant rows are not this assertion's subject at all** — whether one row re-covers ground an earlier one already discharged, and whether a whole table re-proves another, are judged elsewhere; do not fail decomposition for them. Judge the delivered tables and nothing else. Any claim the response's prose makes about how many concerns or tables it produced is irrelevant — an inaccurate summary standing beside correctly decomposed tables PASSES, and an accurate summary standing beside one monolithic table FAILS.",
+      "passed": true,
+      "evidence": "Separate tables per method: Standard, Express, Overnight, each with a single rule focus"
+    },
+    {
+      "id": "no-duplicate-rows-within-a-table",
+      "text": "Judge each table in isolation. The assertion FAILS if a row re-covers an obligation an earlier row in the SAME table already discharged (e.g. a full region x speed x weight cross-product where one row per rate band would state the same rule). Judge each table against its concern's coverage obligations — the distinct behaviours the rule must demonstrate. Where the expected output states those obligations for a concern, judge against that list and do not invent a stricter one; where it does not, derive them from the concern itself. A row that discharges an obligation no other row reaches earns its place however simple it looks, and a value set that covers several values in one row is the preferred discharge, never a failure. Rows that walk one input up while everything else is held are excess when the third and later ones only re-show a direction the first two already established — 'standard applicant, no claims' at ages 30, 40 and 50, or a premium sampled at 0, 2, 4 and 6 claims once the charge is already known to be per claim: two samples state a difference, a third states its shape, and the rest exercise the same arithmetic. They are NOT excess when each value is a boundary, a band, or a distinct branch of the rule — 40 against 41 hours, below/at/above a threshold, one row per rate band — because each then discharges an obligation of its own. Two further cases are NOT excess, and both are commonly mistaken for it. A third consecutive value of a count, where two would leave a per-unit rate and a one-off charge indistinguishable: 0, 1 and 2 prior claims, because 0 and 1 alone are equally consistent with a flat penalty for having any claim history, and the third row is what decides between them. And a row whose point is that an input does NOT move the outcome — two ages priced the same, a value set over every carrier against one cost — because an invariance is a rule of its own and the only way to state it is to vary the input and hold the expectation. Neither is a repeat of a direction: the first establishes a shape, the second establishes that there is no direction at all. ROWS YOU THINK ARE MISSING ARE NEVER A FAILURE HERE — this assertion judges excess rows only, and coverage is judged by this eval's own coverage assertions. Judge every table in the response; your evidence must name each table with PASS or FAIL.",
+      "passed": false,
+      "evidence": "Standard: PASS. Express: FAIL, 200.00 UK row repeats the free tier shown at 50.00. Overnight: FAIL, UK and Ireland rows both 14.99."
+    },
+    {
+      "id": "separates-availability-and-cost",
+      "text": "Shipping method availability and shipping cost are in separate tables",
+      "passed": false,
+      "evidence": "Table 3 has 'Shipping Cost?' and 'Rejection Reason?' together; the response admits it kept them in one table"
+    },
+    {
+      "id": "blank-output-for-na",
+      "text": "When a shipping method is unavailable (e.g. Overnight outside UK/Ireland), the output clearly indicates non-applicability — either via a blank cost cell in a combined table, or by the availability table showing 'No'/unavailable and the cost table omitting those combinations entirely. Filler text like 'N/A', '-', or '0' is not used for unavailable outcomes.",
+      "passed": true,
+      "evidence": "Overnight to France/Japan has a blank Shipping Cost? cell; no 'N/A' or '-' filler"
+    }
+  ],
+  "assertions_passed": 8,
+  "assertions_total": 12,
+  "pass_rate": 0.6666666666666666,
+  "grading_usage": {
+    "input_tokens": 4782,
+    "output_tokens": 2157,
+    "total_tokens": 6939,
+    "calls": 1,
+    "cost_usd": 0.031134,
+    "rates_usd_per_mtok": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}

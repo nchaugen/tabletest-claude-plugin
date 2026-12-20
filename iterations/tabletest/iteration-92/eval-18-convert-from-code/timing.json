@@ -1,0 +1,13 @@
+{
+  "model": "claude-sonnet-5-5",
+  "models_used": [
+    "claude-sonnet-5-5"
+  ],
+  "duration_ms": 53498,
+  "input_tokens": 14,
+  "output_tokens": 6464,
+  "cache_creation_input_tokens": 53273,
+  "cache_read_input_tokens": 329057,
+  "total_tokens": 388808,
+  "cost_usd": 0.3106657
+}

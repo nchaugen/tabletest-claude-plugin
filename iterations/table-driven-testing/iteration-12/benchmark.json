@@ -1,0 +1,179 @@
+{
+  "skill_name": "table-driven-testing",
+  "iteration": 12,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "4d85ccee7a37bc4b41e0ecdcecd885e46f7e50b2",
+  "skill_digest": "08d4b5946774c761",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-20T20:44:48.058Z",
+  "evals": [
+    {
+      "id": "eval-31-travel-insurance-py",
+      "name": "travel insurance py",
+      "skill": "table-driven-testing",
+      "fingerprint": "a4a1f70c2a3b",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 11,
+        "assertions_total": 13,
+        "pass_rate": 0.8461538461538461,
+        "failed_assertions": [
+          "threshold-as-column",
+          "no-duplicate-rows-within-a-table"
+        ],
+        "total_tokens": 212526,
+        "duration_ms": 31388,
+        "cost_usd": 0.2496514,
+        "grading_usage": {
+          "input_tokens": 5412,
+          "output_tokens": 1830,
+          "total_tokens": 7242,
+          "calls": 1,
+          "cost_usd": 0.029124,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-32-baggage-fees-py",
+      "name": "baggage fees py",
+      "skill": "table-driven-testing",
+      "fingerprint": "42a0e8e66a02",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 7,
+        "assertions_total": 8,
+        "pass_rate": 0.875,
+        "failed_assertions": [
+          "scenario-names-describe-conditions"
+        ],
+        "total_tokens": 158974,
+        "duration_ms": 17906,
+        "cost_usd": 0.21913559999999999,
+        "grading_usage": {
+          "input_tokens": 2777,
+          "output_tokens": 294,
+          "total_tokens": 3071,
+          "calls": 1,
+          "cost_usd": 0.008494,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-33-library-fees-py",
+      "name": "library fees py",
+      "skill": "table-driven-testing",
+      "fingerprint": "8b8a37920a00",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 9,
+        "assertions_total": 9,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 161651,
+        "duration_ms": 23328,
+        "cost_usd": 0.22943200000000002,
+        "grading_usage": {
+          "input_tokens": 2918,
+          "output_tokens": 350,
+          "total_tokens": 3268,
+          "calls": 1,
+          "cost_usd": 0.009336,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-34-hotel-cancellation-swift",
+      "name": "hotel cancellation swift",
+      "skill": "table-driven-testing",
+      "fingerprint": "2416ba6180ff",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 8,
+        "assertions_total": 8,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 113188,
+        "duration_ms": 22740,
+        "cost_usd": 0.1814803,
+        "grading_usage": {
+          "input_tokens": 2771,
+          "output_tokens": 303,
+          "total_tokens": 3074,
+          "calls": 1,
+          "cost_usd": 0.008572,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-35-cinema-tickets-routing",
+      "name": "cinema tickets routing",
+      "skill": "table-driven-testing",
+      "fingerprint": "9cd36132b361",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 6,
+        "assertions_total": 6,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 250213,
+        "duration_ms": 26904,
+        "cost_usd": 0.2417621,
+        "grading_usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "calls": 0,
+          "cost_usd": 0,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 41,
+    "assertions_total": 44,
+    "pass_rate": 0.9318181818181818,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 896552,
+    "total_duration_ms": 122266,
+    "total_cost_usd": 1.1214614,
+    "grading": {
+      "input_tokens": 13878,
+      "output_tokens": 2777,
+      "total_tokens": 16655,
+      "calls": 4,
+      "cost_usd": 0.05552599999999999,
+      "evals_measured": 5,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}
