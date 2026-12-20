@@ -700,6 +700,12 @@ function majorityVote(samples, batch) {
   });
 }
 
+// The response schema asks for `evidence` before `passed`, and the order is part of the regime.
+// Sonnet 5.5 writes no thinking block for a grading call, so with the verdict first it committed to
+// a verdict and then argued in the evidence field ("thresholds exempt so passes ... judged
+// strictly"). Measured 2026-12-20 on iteration-40: evidence first halves the strict lean against
+// the stored Sonnet 5 grading (5 or 6 of 74 unchanged LLM slots, from 10 of 79) and about doubles
+// the flips between two passes (13 of 331, from 6). See docs/grader-tuning.md.
 const GRADING_SYSTEM_PROMPT = `You are an eval grader. You will receive a model response and a list of assertions.
 For each assertion, determine whether it passes or fails based on the response content.
 
@@ -720,8 +726,8 @@ Return ONLY a JSON object (no markdown fencing, no explanation) with this exact 
   "assertions": [
     {
       "id": "<assertion id>",
-      "passed": true or false,
-      "evidence": "<direct quote or specific reference from the response supporting your judgement>"
+      "evidence": "<direct quote or specific reference from the response supporting your judgement>",
+      "passed": true or false
     }
   ]
 }
@@ -2161,18 +2167,30 @@ function extractJson(text) {
 // optional `text` group is still tolerated here so a stored response from before that change, or a
 // grader that volunteers the field anyway, still parses. `text` is authoritative from the eval
 // definition regardless — see majorityVote.
+// The grader writes its evidence before its verdict (see GRADING_SYSTEM_PROMPT). Responses stored
+// before 2026-12-20 have the verdict first, so the repair reads both orders and picks by which
+// field the response opens with.
+const VERDICT_FIRST_PATTERN = /"id"\s*:\s*"([^"]*)"[\s\S]*?(?:"text"\s*:\s*"(?:(?:[^"\\]|\\.)*)"[\s\S]*?)?"passed"\s*:\s*(true|false)[\s\S]*?"evidence"\s*:\s*"([\s\S]*?)"\s*\n?\s*[}\]]/g;
+const EVIDENCE_FIRST_PATTERN = /"id"\s*:\s*"([^"]*)"\s*,\s*"evidence"\s*:\s*"([\s\S]*?)"\s*,\s*"passed"\s*:\s*(true|false)/g;
+
+function evidencePrecedesVerdict(json) {
+  const evidenceAt = json.indexOf('"evidence"');
+  const verdictAt = json.indexOf('"passed"');
+  return evidenceAt !== -1 && (verdictAt === -1 || evidenceAt < verdictAt);
+}
+
+function tidyEvidence(evidence) {
+  return evidence.replace(/\\"/g, '"').replace(/"/g, "'").replace(/\n/g, " ").trim();
+}
+
 function repairGradingJson(text) {
   const json = extractJson(text) || text;
-  const assertions = [];
-  const pattern = /"id"\s*:\s*"([^"]*)"[\s\S]*?(?:"text"\s*:\s*"(?:(?:[^"\\]|\\.)*)"[\s\S]*?)?"passed"\s*:\s*(true|false)[\s\S]*?"evidence"\s*:\s*"([\s\S]*?)"\s*\n?\s*[}\]]/g;
-  let m;
-  while ((m = pattern.exec(json)) !== null) {
-    assertions.push({
-      id: m[1],
-      passed: m[2] === "true",
-      evidence: m[3].replace(/\\"/g, '"').replace(/"/g, "'").replace(/\n/g, " ").trim(),
-    });
-  }
+  const recovered = evidencePrecedesVerdict(json)
+    ? [...json.matchAll(EVIDENCE_FIRST_PATTERN)].map((m) => ({ id: m[1], passed: m[3] === "true", evidence: tidyEvidence(m[2]) }))
+    : [...json.matchAll(VERDICT_FIRST_PATTERN)].map((m) => ({ id: m[1], passed: m[2] === "true", evidence: tidyEvidence(m[3]) }));
+  // An evidence text that swallowed the next assertion's id belongs to an assertion cut off before
+  // its verdict: keep none of it.
+  const assertions = recovered.filter((assertion) => !assertion.evidence.includes("'id'"));
   if (assertions.length === 0) return null;
   return { assertions };
 }

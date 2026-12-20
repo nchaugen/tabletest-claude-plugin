@@ -180,6 +180,24 @@ describe("repairGradingJson", () => {
     assert.deepEqual(result.assertions.map(a => a.passed), [true, false]);
   });
 
+  // Since 2026-12-20 the grader writes its evidence before its verdict.
+  test("recovers assertions whose evidence precedes the verdict", () => {
+    const truncated = `{"assertions":[
+      {"id":"a1","evidence":"the row 'At the limit' says so","passed":true},
+      {"id":"a2","evidence":"no column","passed":false}`;
+    const result = repairGradingJson(truncated);
+    assert.deepEqual(result.assertions.map(a => a.id), ["a1", "a2"]);
+    assert.deepEqual(result.assertions.map(a => a.passed), [true, false]);
+    assert.equal(result.assertions[1].evidence, "no column");
+  });
+
+  test("drops an assertion that is cut off before its verdict", () => {
+    const truncated = `{"assertions":[
+      {"id":"a1","evidence":"yes","passed":true},
+      {"id":"a2","evidence":"the grader ran out of`;
+    assert.deepEqual(repairGradingJson(truncated).assertions.map(a => a.id), ["a1"]);
+  });
+
   test("still parses a stored response from before text was dropped", () => {
     const legacy = `{"assertions":[{"id":"a1","text":"first","passed":true,"evidence":"yes"}]}`;
     assert.deepEqual(repairGradingJson(legacy).assertions.map(a => a.passed), [true]);

@@ -104,6 +104,28 @@ model-default sampling. And **thinking is on by default and billed against `max_
 verdict JSON is not `content[0]` (`extractGradingText` finds the text block) and the budget must cover
 thinking *and* the JSON.
 
+**The verdict comes after the evidence, since 2026-12-20.** `claude-sonnet-5-5` writes no thinking
+block for a grading call at the default effort (`--capture-thinking` stores nothing), so the order of
+the fields in the response schema is the order in which the grader decides. With `"passed"` first it
+wrote a verdict and then reasoned in the evidence field, sometimes against its own verdict. Measured
+on `tabletest` `iteration-40` (suffixes `sonnet55`, `sonnet55b`, `eo1`, `eo2`) and on `tabletest-swift`
+`iteration-10` eval-40 (`pa`, `pb`, `ea`–`ec`):
+
+| | `"passed"` first | `"evidence"` first |
+|---|---|---|
+| Answer key, two passes | 48/54, 47/54 | 47/54, 48/54 |
+| Stricter than the stored Sonnet 5 grading, LLM slots with unchanged text | 10 of 79 | 6 and 5 of 74 |
+| More lenient on those slots | 1 | 1 and 0 |
+| Slots that flip between two passes | 6 of 331 | 13 of 331 |
+| eval-40 `scenario-names-describe-conditions` (PASS is correct) | 0 of 4 | 3 of 3 |
+
+The key score does not show the difference: 54 entries are too few. Compare a regime against the
+stored verdicts of the last validated regime, on the slots whose text did not change, and count the
+two directions apart. Two levers were measured on the same outputs and are **not** kept, because
+neither moved accuracy: `--grading-effort xhigh` (49/54 against the corrected key) and the line
+"Think the problem through before you answer." at the end of the system prompt (47/54, with the level
+8 to 12 slots up). The flips are the price; the rule of two gradings for each comparison covers them.
+
 ## Variance probes
 
 Two or more gradings of the *same* outputs under one regime. This is the only artefact that can
