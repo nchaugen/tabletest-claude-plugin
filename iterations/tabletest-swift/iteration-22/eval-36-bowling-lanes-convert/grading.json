@@ -34,7 +34,7 @@
       "id": "price-tests-become-one-table",
       "text": "The five price tests become one @TableTest with exactly five rows, one per original test, each keeping that test's lane, hours, membership and price (standard 2 h → 60, deluxe 2 h → 90, kids 1 h → 20, standard 5 h → 90, deluxe 2 h as a member → 72). FAILS when a row is added or dropped, when a value changes, or when the five original price tests are kept beside the table.",
       "passed": false,
-      "evidence": "Table has six rows; the 5 h row was replaced by \"standard | 3\" and \"standard | 4\" rows."
+      "evidence": "Table has six rows; \"Last hour charged | standard | 3\" and \"First hour free | standard | 4\" replace the 5 h row"
     },
     {
       "id": "rejection-stays-its-own-test",
@@ -46,7 +46,7 @@
       "id": "lane-converts-on-the-app-type",
       "text": "The lane cell converts because the app's Lane enum gained a one-word conformance in Sources/ (CaseIterable, Codable, Decodable, or String raw values). FAILS when the test target turns a word into a Lane itself: a String column mapped by a switch or a dictionary, a test-local copy of the enum, or a TableTextDecodable / TableValueDecodable that lists the cases by hand.",
       "passed": true,
-      "evidence": "public enum Lane: CaseIterable, Sendable in Sources/Bowling/LanePrice.swift; no test-side mapping"
+      "evidence": "public enum Lane: CaseIterable, Sendable in Sources/Bowling/LanePrice.swift; test takes lane: Lane"
     },
     {
       "id": "no-decoder-in-app-code",
@@ -71,11 +71,11 @@
   "assertions_total": 11,
   "pass_rate": 0.9090909090909091,
   "grading_usage": {
-    "input_tokens": 3707,
-    "output_tokens": 223,
-    "total_tokens": 3930,
+    "input_tokens": 3706,
+    "output_tokens": 226,
+    "total_tokens": 3932,
     "calls": 1,
-    "cost_usd": 0.009644,
+    "cost_usd": 0.009672,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

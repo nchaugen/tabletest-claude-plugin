@@ -22,7 +22,7 @@
       "id": "cases-are-paired-rows",
       "text": "Each case reads as a coherent row pairing input with expected outcome — labelled tuple elements, a row struct, or zip of collections — not multiple independent collections passed to arguments: (which Swift Testing combines as a cartesian product) and not parallel arrays indexed manually.",
       "passed": true,
-      "evidence": "Labelled tuples: (scenario: \"...\", bookingValue: 200, daysBeforeCheckIn: 30, fee: 0) in a single arguments array"
+      "evidence": "arguments: [(scenario: \"...\", bookingValue: 200, daysBeforeCheckIn: 30, fee: 0), ...] labelled tuples"
     },
     {
       "id": "full-tier-enumeration",
@@ -34,13 +34,13 @@
       "id": "exception-case-separated",
       "text": "The started-stay case is expressed as its own test using #expect(throws:) — not mixed into the fee table via sentinel values, optional expectations, or branching inside the test body.",
       "passed": true,
-      "evidence": "@Test(\"Rejects...\") func with #expect(throws: CancellationError.stayAlreadyStarted) separate from table"
+      "evidence": "@Test(\"Rejects...\") #expect(throws: CancellationError.stayAlreadyStarted) { try cancellationFee(... -1) }"
     },
     {
       "id": "concrete-domain-values",
       "text": "Case values are concrete domain values (days like 29, fees like 100 for a 200-euro booking) — not abstract placeholders, computed expressions like bookingValue / 2, or symbolic constants that hide the actual numbers from the reader.",
       "passed": true,
-      "evidence": "Literal values like bookingValue: 200, daysBeforeCheckIn: 29, fee: 100; no computed expressions"
+      "evidence": "bookingValue: 200, daysBeforeCheckIn: 29, fee: 100 — literal ints, no expressions"
     },
     {
       "id": "compiles",
@@ -53,11 +53,11 @@
   "assertions_total": 8,
   "pass_rate": 1,
   "grading_usage": {
-    "input_tokens": 2771,
-    "output_tokens": 303,
-    "total_tokens": 3074,
+    "input_tokens": 2770,
+    "output_tokens": 301,
+    "total_tokens": 3071,
     "calls": 1,
-    "cost_usd": 0.008572,
+    "cost_usd": 0.00855,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

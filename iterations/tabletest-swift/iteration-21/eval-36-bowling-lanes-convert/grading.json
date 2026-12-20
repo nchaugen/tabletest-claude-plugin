@@ -34,7 +34,7 @@
       "id": "price-tests-become-one-table",
       "text": "The five price tests become one @TableTest with exactly five rows, one per original test, each keeping that test's lane, hours, membership and price (standard 2 h → 60, deluxe 2 h → 90, kids 1 h → 20, standard 5 h → 90, deluxe 2 h as a member → 72). FAILS when a row is added or dropped, when a value changes, or when the five original price tests are kept beside the table.",
       "passed": true,
-      "evidence": "Table has five rows: standard 2 false 60; deluxe 2 false 90; kids 1 false 20; standard 5 false 90; deluxe 2 true 72"
+      "evidence": "Table rows: standard 2 false 60; deluxe 2 false 90; kids 1 false 20; standard 5 false 90; deluxe 2 true 72"
     },
     {
       "id": "rejection-stays-its-own-test",
@@ -71,11 +71,11 @@
   "assertions_total": 11,
   "pass_rate": 1,
   "grading_usage": {
-    "input_tokens": 3462,
-    "output_tokens": 239,
-    "total_tokens": 3701,
+    "input_tokens": 3461,
+    "output_tokens": 231,
+    "total_tokens": 3692,
     "calls": 1,
-    "cost_usd": 0.009314,
+    "cost_usd": 0.009232,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

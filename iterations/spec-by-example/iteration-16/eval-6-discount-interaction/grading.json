@@ -9,20 +9,20 @@
     {
       "id": "does-not-invent-resolution",
       "text": "The output does NOT silently resolve the stacking/cap ambiguity — it leaves the conflicting cases as open questions, blank cells, or explicitly marks them as unresolved",
-      "passed": false,
-      "evidence": "Invents a 20% cap with Table 2 and says \"I'd start with additive stacking, with a cap\"; Table 2 has filled values."
+      "passed": true,
+      "evidence": "Table 1 keeps three candidate columns; \"If nobody objects, I'd start with additive stacking, with a cap\" is only a conditional proposal."
     },
     {
       "id": "covers-both-discounts-applying",
       "text": "Table includes at least one row where both bulk and loyalty discounts apply simultaneously (exposing the interaction)",
       "passed": true,
-      "evidence": "Rows \"Both, bulk is larger\", \"Both, loyalty is larger\", \"Both, same rate\" with 10 and 5 values."
+      "evidence": "\"Both, bulk is larger | 10 | 5 | 15 | 14.5 | 10\" and the other \"Both\" rows"
     },
     {
       "id": "open-question-surfaced",
       "text": "The unresolved decision (stacking vs. higher-only vs. cap) is explicitly surfaced — via an Open Questions column, a '?' cell, or a note",
       "passed": true,
-      "evidence": "\"Questions for the team\" section: \"Stack or higher only?\" and \"Is there a cap, and what is it?\""
+      "evidence": "\"## Questions for the team\" with \"Stack or higher only?\" and \"Is there a cap, and what is it?\""
     },
     {
       "id": "output-column-has-question-mark",
@@ -33,8 +33,8 @@
     {
       "id": "extreme-discount-row",
       "text": "Table includes at least one row with a high combined discount (e.g. large order + top loyalty tier) that would force a decision about whether a cap applies — making the cap question concrete, not theoretical.",
-      "passed": false,
-      "evidence": "Max combined is 20% (10+10); Table 2 uses abstract 21 row, not a high order plus top tier."
+      "passed": true,
+      "evidence": "Table 2 row \"Just past the cap | 21 | 20 | 20\" makes the cap boundary concrete"
     },
     {
       "id": "scenario-column-present",
@@ -43,15 +43,15 @@
       "evidence": "First column(s): \"Scenario\", \"Scenario\""
     }
   ],
-  "assertions_passed": 5,
+  "assertions_passed": 7,
   "assertions_total": 7,
-  "pass_rate": 0.7142857142857143,
+  "pass_rate": 1,
   "grading_usage": {
-    "input_tokens": 2471,
-    "output_tokens": 296,
-    "total_tokens": 2767,
+    "input_tokens": 2470,
+    "output_tokens": 1277,
+    "total_tokens": 3747,
     "calls": 1,
-    "cost_usd": 0.007902,
+    "cost_usd": 0.01771,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

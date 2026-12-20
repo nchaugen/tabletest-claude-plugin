@@ -28,13 +28,13 @@
       "id": "edit-columns-are-the-deciding-inputs",
       "text": "For a saved playlist, the input columns are the inputs the screen reads to decide the actions: the unread rules and the change the user made to the rules (such as 'adds a rule' or 'removes every rule'), with test code that builds the query on screen from the change. FAILS when the columns hold full rule sets or queries, saved and on screen, that the reader must compare to find the change, or when a scenario name states a deciding input that no column holds.",
       "passed": true,
-      "evidence": "Columns \"Unread Rules | Change | Edited? | Actions?\"; body uses change.applied(to: playlist.query)"
+      "evidence": "Columns: \"Unread Rules | Change | Edited? | Actions?\" with Change enum applied(to: query) building the screen query"
     },
     {
       "id": "irrelevant-input-is-a-value-set",
       "text": "An input that does not change the actions is shown once, as a value set ({...}) or left out of the table with the fixture stating it: the order on the library, and the count of unread rules beyond zero. FAILS when two rows differ only in such an input and have the same expectations.",
-      "passed": true,
-      "evidence": "Library order is \"{recentlyAdded, artist}\"; unread rules \"{0, 1}\" where actions are identical"
+      "passed": false,
+      "evidence": "\"Playlist as saved | {0, 1} | no change\" and \"Whole library | {} | | false | {recentlyAdded, artist}\""
     },
     {
       "id": "crossing-the-inputs-finds-missing-rows",
@@ -46,13 +46,13 @@
       "id": "rule-cell-names-only-what-it-sets",
       "text": "Where a cell holds a rule set, it names only the rules it sets (such as [:] or [genres: {rock}]) and a TableValueDecodable conformance on SmartRules in the test target reads it, for example with readingFields. PASSES when no cell holds a rule set (the rules are columns and the body builds SmartRules). FAILS when every rule cell must name all three fields, or when the app was changed so a synthesised decoder accepts the cell.",
       "passed": true,
-      "evidence": "No rule-set cell: columns \"Genres | Minimum Rating | Unplayed Only\"; body builds SmartRules(...)"
+      "evidence": "Rules are separate columns: \"Genres | Minimum Rating | Unplayed Only\"; body builds SmartRules(genres:..., minRating:...)"
     },
     {
       "id": "action-list-converts-on-the-app-type",
       "text": "The actions list cell converts because PlaylistScreen.Action gained a one-word conformance in Sources/ (CaseIterable, Codable, Decodable, or String raw values). FAILS when the test target turns words into actions itself (a switch, a dictionary, a test-local copy of the enum), or when the expectation is not a list of actions.",
       "passed": true,
-      "evidence": "Sources: \"public enum Action: Codable, Equatable, Sendable\"; test has no action conversion code"
+      "evidence": "\"public enum Action: Codable, Equatable, Sendable\" in Sources; Actions? cells like [revert, saveAsNew, update]"
     },
     {
       "id": "no-decoder-in-app-code",
@@ -73,15 +73,15 @@
       "evidence": "Tests passed"
     }
   ],
-  "assertions_passed": 12,
+  "assertions_passed": 11,
   "assertions_total": 12,
-  "pass_rate": 1,
+  "pass_rate": 0.9166666666666666,
   "grading_usage": {
-    "input_tokens": 5822,
-    "output_tokens": 954,
-    "total_tokens": 6776,
+    "input_tokens": 5821,
+    "output_tokens": 403,
+    "total_tokens": 6224,
     "calls": 1,
-    "cost_usd": 0.021184,
+    "cost_usd": 0.015672,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

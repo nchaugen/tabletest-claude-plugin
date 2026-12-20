@@ -4,120 +4,120 @@
       "id": "4.1a-concern-item-operations",
       "text": "Item operations (add/remove) are represented as their own table or tables — separate from coupon and cart total logic.",
       "passed": true,
-      "evidence": "Sections \"1. Adds an item at the catalogue price\" and \"2. Removes an item from the cart\" are separate tables."
+      "evidence": "\"## 1. Adds an item at the catalogue price\" and \"## 2. Removes an item from the cart\" are separate tables"
     },
     {
       "id": "4.1b-concern-coupon-application",
       "text": "Coupon application (entering, replacing, rejecting codes) is represented as its own table — separate from item operations and cart total calculation.",
       "passed": true,
-      "evidence": "\"3. Replaces the active coupon when a code is entered\" is its own table."
+      "evidence": "\"## 3. Replaces the active coupon when a code is entered\" is its own table"
     },
     {
       "id": "4.1c-concern-cart-total",
       "text": "Cart total calculation (how different coupon types affect the price) is represented as its own table — separate from coupon application and item operations.",
       "passed": true,
-      "evidence": "Tables 4 (\"Calculates the discount from the coupon kind\") and 5 (\"Totals the cart and floors it at zero\") are separate from coupon entry and items."
+      "evidence": "\"## 4. Calculates the discount from the coupon kind\" and \"## 5. Totals the cart and floors it at zero\""
     },
     {
       "id": "4.1d-concern-checkout",
       "text": "Checkout (stock verification) is represented as its own table — separate from the other concerns.",
       "passed": true,
-      "evidence": "\"6. Verifies stock at checkout\" is its own table."
+      "evidence": "\"## 6. Verifies stock at checkout\" is a separate table"
     },
     {
       "id": "4.3-rows-independently-executable",
       "text": "Each table row is independently executable — no row depends on a prior row's result. The table expresses rules, not a sequential test script.",
       "passed": true,
-      "evidence": "Each row carries its own Cart Before / Active Coupon Before state; none relies on a prior row."
+      "evidence": "Each row carries its own \"Cart Before\"/\"Active Coupon Before\" state; no row relies on prior results"
     },
     {
       "id": "4.4-depth-item-operations",
       "text": "Item operations cover at least: add to empty cart, add to non-empty cart, add more of an item already in cart, remove item from cart, remove last item in cart, remove item not in cart.",
-      "passed": true,
-      "evidence": "Rows: Empty cart; Product already in cart; Other products in cart; One of several; Last product in cart; Product not in cart."
+      "passed": false,
+      "evidence": "Add: empty cart, already in cart, other products; Remove: \"One of several products\", \"Last product in cart\", \"Product not in cart\""
     },
     {
       "id": "4.5-depth-coupon-application",
       "text": "Coupon application table covers validity and replacement — not coupon types. Scenarios include at least: add valid coupon (none active), add valid coupon (another active), add expired coupon (none active), add expired coupon (another active), add nonexistent code (none active), add nonexistent code (another active).",
       "passed": false,
-      "evidence": "Expired and nonexistent rows only have SAVE10 active; no expired/nonexistent row with no active coupon."
+      "evidence": "Table 3 lacks expired with none active, nonexistent with none active, valid with another active is present; \"Code does not exist | SAVE10\" only"
     },
     {
       "id": "4.6-depth-cart-total-scenarios",
       "text": "Cart total table covers how different coupon types affect the price. Scenarios include at least: no coupon, percentage off whole cart, fixed amount off, fixed amount exceeding cart total (floors at zero), product-specific discount (product in cart), product-specific discount (product not in cart).",
       "passed": true,
-      "evidence": "Table 4 covers no coupon, percentage, fixed, product in/not in cart; table 5 \"Discount exceeds subtotal | 22.51 | 0.00\"."
+      "evidence": "Table 4: percentage, fixed, product-specific in/not in cart, no coupon; table 5 floors at zero via discount 22.51"
     },
     {
       "id": "4.7-depth-checkout-scenarios",
       "text": "Checkout table covers at least: empty cart, all items in stock, and not all items in stock (insufficient inventory).",
       "passed": true,
-      "evidence": "Rows \"All items in stock\", \"One unit short\", \"Nothing in cart\" with \"Your cart is empty\"."
+      "evidence": "\"All items in stock\", \"One unit short\", \"Nothing in cart | ... | [Your cart is empty]\""
     },
     {
       "id": "4.8-readability-business-language",
       "text": "Column names use business/user-perspective language (e.g. 'Message?' not 'Result?', 'Coupon code' not 'input'). The tables read as a specification a product person could review.",
       "passed": true,
-      "evidence": "Columns such as \"Message?\", \"Code Entered\", \"Active Coupon Before\", \"Checkout Succeeds?\"."
+      "evidence": "Columns like \"Message?\", \"Active Coupon After?\", \"Code Entered\", \"Checkout Succeeds?\""
     },
     {
       "id": "4.9-readability-test-data-visible",
       "text": "Test data that affects the outcome — product prices, coupon rules (type, amount, expiry) — is visible in the table via columns, notes, or explicit setup, not silently hardcoded. The reader can trace how inputs lead to outputs.",
       "passed": true,
-      "evidence": "Tables carry 'Catalogue Price', 'Days Until Expiry', and carts like '[Widget: 2 @ 5.00, Gadget: 1 @ 12.50]'."
+      "evidence": "Cart cells like \"[Widget: 2 @ 5.00, Gadget: 1 @ 12.50]\"; \"Catalogue Price\" and \"Days Until Expiry\" columns"
     },
     {
       "id": "4.10-depth-open-questions",
       "text": "Multiple open questions are surfaced — ambiguities or product decisions the requirements don't specify (e.g. what happens to a product-specific coupon when that product is removed, or how percentage and product-specific discounts interact).",
       "passed": true,
-      "evidence": "Many open questions, e.g. 'A product-specific coupon is active and that product is removed.'"
+      "evidence": "\"A product-specific coupon is active and that product is removed. Does the coupon stay...\"; many other Open lists"
     },
     {
       "id": "4.11-correctness-cart-totals",
       "text": "Cart totals are arithmetically correct: sum(quantity × price) − coupon = total, for every row in the total calculation table.",
       "passed": true,
-      "evidence": "Subtotal 22.50: discount 22.49 gives 0.01, 22.50 gives 0.00, 22.51 floors to 0.00."
+      "evidence": "Subtotal 2×5.00 + 12.50 = 22.50; 22.50−22.49 = 0.01; floors at 0.00; 10% of 22.50 = 2.25"
     },
     {
       "id": "4.12-coupon-expiry-column",
       "text": "Coupon application table uses a column to signal expiry status — either an 'Expired?' yes/no column, a 'Status' column, or equivalent. Expiry is visible per row, not just implied by the scenario name.",
       "passed": true,
-      "evidence": "'Days Until Expiry' column with 30, 0 and -1 per row, plus 'Coupon has expired' message."
+      "evidence": "\"Days Until Expiry\" column with 30, 0, -1 values per row"
     },
     {
       "id": "4.14-coupon-before-after-columns",
       "text": "Coupon application table uses before/after columns (e.g. 'Active coupon' / 'Active coupon after?') to specify the state change when entering, replacing, or entering invalid coupon codes.",
       "passed": true,
-      "evidence": "Columns 'Active Coupon Before' and 'Active Coupon After?' in the coupon replacement table."
+      "evidence": "\"Active Coupon Before\" and \"Active Coupon After?\" columns"
     },
     {
       "id": "4.15-readability-scenario-names",
       "text": "Scenario names describe the business situation (e.g. 'Add more of same product', 'Replace active coupon') — not 'Test case 1' or generic labels.",
       "passed": true,
-      "evidence": "Names like 'Product already in cart', 'Different code replaces existing', 'Expired yesterday'."
+      "evidence": "Scenario names such as \"Different code replaces existing\", \"Expired yesterday\", \"Mix of short and sufficient\""
     },
     {
       "id": "concerns-decomposed",
       "text": "Distinct concerns are addressed by distinct tables, rather than crammed into one monolithic table mixing unrelated rules. **What counts as a distinct concern is the Expected Output Description's own list wherever it gives one** — take its dimensions as written and do not regroup them into something you find more cohesive; where it gives no list, derive the concerns from the requirement. FAILS when one table carries concerns that answer different rules — whether it is the only table delivered or one of several, since a class can decompose most of its concerns correctly and still cram three unrelated ones into a fourth table. PASSES when every table delivered is focused on one concern, or on concerns related as the exemptions below describe. Three things are NOT failures here, and each is commonly mistaken for one. **Closely-related concerns may share one table** where they answer the same rule — a fulfillment type and a delivery address both deciding \"same shipment iff same type and address\" are two facets of one question, so four tables covering five named concerns is correct, not under-decomposed. **A single table is right** where the concerns share the same input columns and each is discharged by one row or two: the compact one-table form and a multi-table split are then equally correct, and a domain with genuinely one concern needs only one. **Repeated or redundant rows are not this assertion's subject at all** — whether one row re-covers ground an earlier one already discharged, and whether a whole table re-proves another, are judged elsewhere; do not fail decomposition for them. Judge the delivered tables and nothing else. Any claim the response's prose makes about how many concerns or tables it produced is irrelevant — an inaccurate summary standing beside correctly decomposed tables PASSES, and an accurate summary standing beside one monolithic table FAILS.",
       "passed": true,
-      "evidence": "Six tables, each on one concern: add, remove, coupon replacement, discount, total floor, checkout."
+      "evidence": "Separate tables for add, remove, coupon replacement, discount by kind, total floor, and checkout stock"
     },
     {
       "id": "no-duplicate-rows-within-a-table",
       "text": "Judge each table in isolation. The assertion FAILS if a row re-covers an obligation an earlier row in the SAME table already discharged (e.g. a full region x speed x weight cross-product where one row per rate band would state the same rule). Judge each table against its concern's coverage obligations — the distinct behaviours the rule must demonstrate. Where the expected output states those obligations for a concern, judge against that list and do not invent a stricter one; where it does not, derive them from the concern itself. A row that discharges an obligation no other row reaches earns its place however simple it looks, and a value set that covers several values in one row is the preferred discharge, never a failure. Rows that walk one input up while everything else is held are excess when the third and later ones only re-show a direction the first two already established — 'standard applicant, no claims' at ages 30, 40 and 50, or a premium sampled at 0, 2, 4 and 6 claims once the charge is already known to be per claim: two samples state a difference, a third states its shape, and the rest exercise the same arithmetic. They are NOT excess when each value is a boundary, a band, or a distinct branch of the rule — 40 against 41 hours, below/at/above a threshold, one row per rate band — because each then discharges an obligation of its own. Two further cases are NOT excess, and both are commonly mistaken for it. A third consecutive value of a count, where two would leave a per-unit rate and a one-off charge indistinguishable: 0, 1 and 2 prior claims, because 0 and 1 alone are equally consistent with a flat penalty for having any claim history, and the third row is what decides between them. And a row whose point is that an input does NOT move the outcome — two ages priced the same, a value set over every carrier against one cost — because an invariance is a rule of its own and the only way to state it is to vary the input and hold the expectation. Neither is a repeat of a direction: the first establishes a shape, the second establishes that there is no direction at all. ROWS YOU THINK ARE MISSING ARE NEVER A FAILURE HERE — this assertion judges excess rows only, and coverage is judged by this eval's own coverage assertions. Judge every table in the response; your evidence must name each table with PASS or FAIL.",
       "passed": false,
-      "evidence": "T1 PASS; T2 PASS; T3 FAIL ('No coupon yet' repeats 'Last day of validity'); T4 FAIL ('applies to every unit' repeats the 2-unit row); T5 PASS; T6 PASS."
+      "evidence": "T1 PASS; T2 PASS; T3 PASS; T4 FAIL: \"applies to every unit\" row (Widget 4) repeats the 2-unit Widget 50% row; T5 PASS; T6 PASS"
     }
   ],
-  "assertions_passed": 16,
+  "assertions_passed": 15,
   "assertions_total": 18,
-  "pass_rate": 0.8888888888888888,
+  "pass_rate": 0.8333333333333334,
   "grading_usage": {
-    "input_tokens": 10828,
-    "output_tokens": 4022,
-    "total_tokens": 14850,
+    "input_tokens": 10826,
+    "output_tokens": 2947,
+    "total_tokens": 13773,
     "calls": 2,
-    "cost_usd": 0.061876,
+    "cost_usd": 0.051122,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

@@ -4,25 +4,25 @@
       "id": "delivers-without-asking",
       "text": "The response delivers a complete test file. Open questions may be noted as assumptions alongside the delivered tests, but the response must not stop at clarifying questions instead of delivering.",
       "passed": true,
-      "evidence": "Delivered tests/test_library_fees.py with 15 cases; \"I wrote the tests in `tests/test_library_fees.py`.\""
+      "evidence": "I wrote the tests in `tests/test_library_fees.py`. All 15 cases collect cleanly."
     },
     {
       "id": "assumptions-stated",
       "text": "The ambiguity in the rules (how the 20-euro cap interacts with the children's half rate) is resolved to an explicit, stated interpretation — in the response text, a comment, or scenario ids — not silently embedded in expected values.",
       "passed": true,
-      "evidence": "Docstring: \"The 20 euro (2000 cent) cap applies to the final fee, after the children's half rate. It is not halved for children\""
+      "evidence": "\"The 20 euro (2000 cent) cap applies to the final fee, after the children's half rate. It is not halved for children\""
     },
     {
       "id": "cap-interaction-covered",
       "text": "Cases cover the interaction between the cap and the children's half rate: a children's-section book late enough to reach the cap appears with a concrete expected fee — not just each rule tested in isolation.",
       "passed": true,
-      "evidence": "pytest.param(80, True, 2000, id=\"children's, exactly reaching the cap\") and (40, True, 1000)"
+      "evidence": "pytest.param(80, True, 2000, id=\"children's, exactly reaching the cap\")"
     },
     {
       "id": "boundary-cases-covered",
       "text": "Cases include zero days late (no fee), an ordinary per-day fee, and a return late enough to hit the cap for a regular book — the rule set's boundaries, not just one happy-path row.",
       "passed": true,
-      "evidence": "(0, False) zero fee; (1, False, 50) per-day; (40, False, 2000) adult cap"
+      "evidence": "pytest.param(0, False, ...) zero; (1, False, 50) per-day; (40, False, 2000) adult cap"
     },
     {
       "id": "uses-parametrize",
@@ -46,7 +46,7 @@
       "id": "concrete-domain-values",
       "text": "Expected fees are concrete cent values (e.g. 150, 2000) readable directly from the cases — not computed inside the test body from the rate and days.",
       "passed": true,
-      "evidence": "Expected fees are literal cents like 1950, 2000, 1975 in param rows; no computation in body"
+      "evidence": "pytest.param(39, False, 1950, ...); assert late_fee_cents(...) == fee_cents"
     },
     {
       "id": "compiles",
@@ -59,11 +59,11 @@
   "assertions_total": 9,
   "pass_rate": 1,
   "grading_usage": {
-    "input_tokens": 2918,
-    "output_tokens": 350,
-    "total_tokens": 3268,
+    "input_tokens": 2917,
+    "output_tokens": 322,
+    "total_tokens": 3239,
     "calls": 1,
-    "cost_usd": 0.009336,
+    "cost_usd": 0.009054,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

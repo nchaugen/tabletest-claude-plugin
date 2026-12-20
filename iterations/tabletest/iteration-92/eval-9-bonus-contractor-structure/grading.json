@@ -9,8 +9,8 @@
     {
       "id": "contractor-uses-value-set",
       "text": "CONTRACTOR row uses a value set for Department (e.g. {SALES, ENGINEERING}) to express 'regardless of department' — not a dummy placeholder like 'ANY' or 'N/A', and not enumerated as separate rows.",
-      "passed": false,
-      "evidence": "Value set wraps whole Employee maps: {[level: CONTRACTOR, department: SALES], [level: CONTRACTOR, department: ENGINEERING]}, not Department column"
+      "passed": true,
+      "evidence": "{[level: CONTRACTOR, department: SALES], [level: CONTRACTOR, department: ENGINEERING]} | 0.0"
     },
     {
       "id": "four-core-rules-covered",
@@ -22,7 +22,7 @@
       "id": "expects-bonus-percentage",
       "text": "The expected output column contains bonus percentages (e.g. 15%, 12%, 0%) — not bonus amounts. The method returns a percentage, and the table should reflect that.",
       "passed": true,
-      "evidence": "Bonus Percentage? column holds 15.0, 12.0, 8.0, 5.0, 0.0"
+      "evidence": "Bonus Percentage? column values 15.0, 12.0, 8.0, 5.0, 0.0"
     },
     {
       "id": "no-if-switch-in-method",
@@ -40,7 +40,7 @@
       "id": "description-if-present-adds-information",
       "text": "PASSES when no @Description is present anywhere in the class — omitting it is always acceptable, and this assertion NEVER penalises its absence. Do not fail it for a missing @Description, and do not treat a @DisplayName as a substitute. When a @Description IS present, it must provide context beyond what the table rows already express — such as how bonus rates are applied (e.g. as percentage or fixed amount), or open questions — and FAILS when it merely restates the column names or summarises what the rows already show.",
       "passed": true,
-      "evidence": "Description notes whole-number percent assumption (15.0 means 15%), not restating the rules"
+      "evidence": "\"Percentages are whole-number percent (15.0 means 15%)...\" adds unit context, not rule restatement"
     },
     {
       "id": "annotation-order",
@@ -56,15 +56,15 @@
     },
     {
       "id": "scenario-names-describe-conditions",
-      "text": "Scenario names name the variation the row exercises, not the result it produces. The decidable test: FAILS when a scenario name states or paraphrases a value that appears in an expectation column of that same row — 'User cannot delete' beside an Allowed? cell of false, 'No discount applies' beside a Discount? cell of 0.00, 'Contractor gets no bonus' beside a Bonus? cell of 0. Also FAILS on generic labels ('Test 1', 'Test case 2'), which name no variation at all. PASSES otherwise. Naming the rule or the situation is correct even when it makes the outcome inferable — 'Delivery and pickup items always split', 'At the standard threshold, not above it', 'EU express, light package', 'Renewal with no claims', 'Missing name' all PASS. The failure this catches is a name echoing its own expectation cell, not a name that describes what the row is about, and not a name from which a reader who knows the rule could predict the outcome. A single offending name fails the assertion. Judge every @TableTest method in the class.",
+      "text": "Scenario names name the variation the row exercises, not the result it produces. Decide each scenario name in two steps. (1) Read the expectation cells of that scenario name's own row — only those cells, never the rule and never another row. (2) The scenario name FAILS only when one of its words is a value in one of those cells, or says that value in other words — 'User cannot delete' beside an Allowed? cell of false, 'No discount applies' beside a Discount? cell of 0.00, 'Contractor gets no bonus' beside a Bonus? cell of 0, 'Blocked parcel' beside a State? cell of blocked. A scenario name whose words all come from the input cells, or from the situation the row starts in, PASSES even when a reader who knows the rule can predict the outcome from it: a count ('Third wrong code in a row'), a position against a limit ('Just outside the window', 'At the standard threshold, not above it'), a combination of inputs ('EU express, light package', 'Renewal with no claims'), a missing input ('Missing name'), or the rule itself ('Delivery and pickup items always split'). Do not fail a name because the outcome follows from it; fail it only when you can quote the expectation cell that it repeats. Also FAILS on generic labels ('Test 1', 'Test case 2'), which name no variation at all. A single offending name fails the assertion, and the evidence must quote that name and the cell it repeats. Judge every @TableTest method in the class.",
       "passed": true,
       "evidence": "Every scenario name states the variation, not the outcome"
     },
     {
       "id": "business-language-columns",
       "text": "Column names use domain/business language (e.g. 'Level', 'Department', 'Bonus %') — not implementation terms like 'employeeLevel', 'deptCode', 'result'.",
-      "passed": false,
-      "evidence": "Columns: Scenario | Employee | Bonus Percentage? - no separate Level/Department columns; Employee is a composite"
+      "passed": true,
+      "evidence": "Columns: Scenario | Employee | Bonus Percentage? — domain language, not implementation terms"
     },
     {
       "id": "has-tabletest-dependency",
@@ -79,15 +79,15 @@
       "evidence": "Compilation succeeded"
     }
   ],
-  "assertions_passed": 11,
+  "assertions_passed": 13,
   "assertions_total": 13,
-  "pass_rate": 0.8461538461538461,
+  "pass_rate": 1,
   "grading_usage": {
-    "input_tokens": 3741,
-    "output_tokens": 373,
-    "total_tokens": 4114,
+    "input_tokens": 3740,
+    "output_tokens": 349,
+    "total_tokens": 4089,
     "calls": 1,
-    "cost_usd": 0.011212,
+    "cost_usd": 0.01097,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

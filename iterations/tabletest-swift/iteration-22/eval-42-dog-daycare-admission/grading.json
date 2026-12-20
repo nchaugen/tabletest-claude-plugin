@@ -34,7 +34,7 @@
       "id": "new-cases-are-rows-of-the-existing-table",
       "text": "The cases of the new rule (a puppy under 16 weeks needs a second vaccination) are rows of the existing admission table, the one that already has the age and vaccination columns. FAILS when a new @TableTest or @Test function holds any of them, or when the admission table is split in two.",
       "passed": true,
-      "evidence": "New rows like \"At the youngest age, second jab | 12 | 2 | admitted\" added in the existing admitsADogThatIsOldEnoughAndVaccinated table; no new test function."
+      "evidence": "Rows like \"At the youngest age, second jab | 12 | 2 | admitted\" were added to the existing admission table; no new @TableTest/@Test function."
     },
     {
       "id": "untouched-tables-unchanged",
@@ -52,7 +52,7 @@
       "id": "scenario-names-add-to-the-row",
       "text": "Read each scenario name the answer added or changed in the admission table beside the input cells of its own row. A name passes when it says where its row stands against the rule: a boundary (the youngest age, the 16-week line), a span of weeks, or the dose the rule asks for. FAILS when every added or changed name only repeats the words or values of its own input cells, such as \"15 weeks, one vaccination\" beside 15 and 1, or when the answer removes the scenario column.",
       "passed": true,
-      "evidence": "Names like \"Last week of puppyhood, first jab\" and \"First week past puppyhood\" state boundary position, not just cell values."
+      "evidence": "\"Last week of puppyhood, first jab\" and \"First week past puppyhood\" name the boundary/span rather than repeat cells."
     },
     {
       "id": "no-decoder-in-app-code",
@@ -77,11 +77,11 @@
   "assertions_total": 12,
   "pass_rate": 1,
   "grading_usage": {
-    "input_tokens": 3445,
-    "output_tokens": 275,
-    "total_tokens": 3720,
+    "input_tokens": 3444,
+    "output_tokens": 262,
+    "total_tokens": 3706,
     "calls": 1,
-    "cost_usd": 0.00964,
+    "cost_usd": 0.009508,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

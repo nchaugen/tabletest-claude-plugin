@@ -19,7 +19,7 @@ Compared against **iteration 15**, grading claude-sonnet-5-5/default.
 - `eval-21-event-registration-sbe` — the baseline never ran this eval; there is nothing to compare against
 - `eval-24-weekly-pay-sbe` — the baseline never ran this eval; there is nothing to compare against
 
-**2 assertion verdicts moved.**
+**1 assertion verdict moved.**
 
 These are deltas, not attributions. Before explaining any of them, read the generated
 output for that eval and its narration — a grader justification can name the right
@@ -28,18 +28,9 @@ cause line from the artefact, not from the justification.
 
 Do not start the next iteration until every line below has a cause.
 
-## LOST `express-uses-value-sets` — eval-13-shipping-partial-applicability
-
-Grader said: _Non-UK is consolidated, but UK 50.00 and 200.00 are separate rows with the same 0.00 result_
-
-- Output: `eval-13-shipping-partial-applicability/outputs/`
-- Narration: `eval-13-shipping-partial-applicability/narration.md`
-- Raw transcript: `eval-13-shipping-partial-applicability/conversation.jsonl` (gitignored, trimmed each cycle — mine it now)
-- Cause (from artefact): 
-
 ## LOST `no-duplicate-rows-within-a-table` — eval-13-shipping-partial-applicability
 
-Grader said: _Standard: PASS. Express: FAIL, 200.00 UK row repeats the free tier shown at 50.00. Overnight: FAIL, UK and Ireland rows both 14.99._
+Grader said: _T1 PASS; T2 FAIL: 'well above' 200.00 UK row repeats 50.00 result; T3 FAIL: UK and Ireland rows same 14.99_
 
 - Output: `eval-13-shipping-partial-applicability/outputs/`
 - Narration: `eval-13-shipping-partial-applicability/narration.md`

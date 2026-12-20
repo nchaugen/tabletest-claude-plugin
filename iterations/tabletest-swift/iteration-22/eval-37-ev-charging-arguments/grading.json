@@ -28,25 +28,25 @@
       "id": "named-collection-becomes-a-table",
       "text": "The `sessions` collection becomes one @TableTest whose columns are its tuple labels (charger, minutes, euros, with the euros as the expectation) and whose eight rows keep the original values. The `sessions` property is removed. FAILS when the collection is kept and passed to the table, when rows are added or dropped, or when a value changes.",
       "passed": true,
-      "evidence": "Table has 8 rows: fast 5→0, fast 6→3, 15→3, 16→6, 240→25, ac 40→3, ultrafast 40→15, 600→40; columns Charger, Minutes, Fee (euros)?"
+      "evidence": "Table has 8 rows: fast 5→0, fast 6→3, fast 15→3, fast 16→6, fast 240→25, ac 40→3, ultrafast 40→15, ultrafast 600→40; no sessions property"
     },
     {
       "id": "zipped-literals-become-a-table",
       "text": "The unread-meter test's zip of two inline lists becomes its own @TableTest with one row per pair: ac → 10, fast → 25, ultrafast → 40. FAILS when the pairs stay in a zip or in two parallel lists, or when they are merged into the sessions table.",
       "passed": true,
-      "evidence": "@TableTest(\"An unread meter costs the session maximum\"...) rows: ac 10, fast 25, ultrafast 40; separate table."
+      "evidence": "@TableTest(\"An unread meter costs the session maximum\"... ac | 10, fast | 25, ultrafast | 40"
     },
     {
       "id": "computed-arguments-stay",
       "text": "The test whose arguments are Charger.allCases stays a @Test(arguments: Charger.allCases), and the response or a comment gives the reason: the list comes from the app, so a charger added there is tested with no change here. FAILS when it becomes a table that lists the chargers by hand, or when it is kept with no reason given.",
       "passed": true,
-      "evidence": "// Kept as @Test(arguments:) on purpose: ... a charger added to the app is covered here without a change"
+      "evidence": "// Kept as @Test(arguments:) on purpose: the cases come from Charger.allCases, so a charger added to the app is covered here"
     },
     {
       "id": "case-count-kept",
       "text": "The converted tests run the same 14 cases as before: 8 sessions, 3 unread meters and 3 chargers free for five minutes. PASSES when the count differs only for a change the response names and explains. FAILS on an unexplained added, dropped or merged case.",
       "passed": true,
-      "evidence": "8 rows + 3 rows + Charger.allCases test; response: \"case counts match the old tests (8, 3 and 3)\""
+      "evidence": "8 session rows + 3 unread meter rows + 3 allCases chargers = 14; response: \"case counts match the old tests (8, 3 and 3)\""
     },
     {
       "id": "compiles",
@@ -65,11 +65,11 @@
   "assertions_total": 10,
   "pass_rate": 1,
   "grading_usage": {
-    "input_tokens": 3220,
-    "output_tokens": 331,
-    "total_tokens": 3551,
+    "input_tokens": 3219,
+    "output_tokens": 334,
+    "total_tokens": 3553,
     "calls": 1,
-    "cost_usd": 0.00975,
+    "cost_usd": 0.009778,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

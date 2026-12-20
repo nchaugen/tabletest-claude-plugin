@@ -16,7 +16,7 @@
       "id": "business-language-columns",
       "text": "Column names use domain/business language — no implementation terms like 'creditScore', 'isEligible', 'boolean', 'int'",
       "passed": true,
-      "evidence": "Columns: 'Applicant Age', 'Credit Score Threshold', 'Income Status', 'Approved?' - all domain terms"
+      "evidence": "Columns: 'Applicant Age', 'Credit Score Threshold?', 'Income Status', 'Approved?' — domain terms"
     },
     {
       "id": "senior-threshold-row",
@@ -32,15 +32,15 @@
     },
     {
       "id": "scenario-names-describe-conditions",
-      "text": "Scenario names name the variation the row exercises, not the result it produces. The decidable test: FAILS when a scenario name states or paraphrases a value that appears in an expectation column of that same row — 'User cannot delete' beside an Allowed? cell of false, 'No discount applies' beside a Discount? cell of 0.00, 'Contractor gets no bonus' beside a Bonus? cell of 0. Also FAILS on generic labels ('Test 1', 'Test case 2'), which name no variation at all. PASSES otherwise. Naming the rule or the situation is correct even when it makes the outcome inferable — 'Delivery and pickup items always split', 'At the standard threshold, not above it', 'EU express, light package', 'Renewal with no claims', 'Missing name' all PASS. The failure this catches is a name echoing its own expectation cell, not a name that describes what the row is about, and not a name from which a reader who knows the rule could predict the outcome. A single offending name fails the assertion. Judge every table in the response.",
+      "text": "Scenario names name the variation the row exercises, not the result it produces. Decide each scenario name in two steps. (1) Read the expectation cells of that scenario name's own row — only those cells, never the rule and never another row. (2) The scenario name FAILS only when one of its words is a value in one of those cells, or says that value in other words — 'User cannot delete' beside an Allowed? cell of false, 'No discount applies' beside a Discount? cell of 0.00, 'Contractor gets no bonus' beside a Bonus? cell of 0, 'Blocked parcel' beside a State? cell of blocked. A scenario name whose words all come from the input cells, or from the situation the row starts in, PASSES even when a reader who knows the rule can predict the outcome from it: a count ('Third wrong code in a row'), a position against a limit ('Just outside the window', 'At the standard threshold, not above it'), a combination of inputs ('EU express, light package', 'Renewal with no claims'), a missing input ('Missing name'), or the rule itself ('Delivery and pickup items always split'). Do not fail a name because the outcome follows from it; fail it only when you can quote the expectation cell that it repeats. Also FAILS on generic labels ('Test 1', 'Test case 2'), which name no variation at all. A single offending name fails the assertion, and the evidence must quote that name and the cell it repeats. Judge every table in the response.",
       "passed": true,
-      "evidence": "Names like 'Day before senior bracket', 'Exactly at the standard threshold' describe situations, not results"
+      "evidence": "Names like 'Exactly at the standard threshold' use inputs; 'Income confirmed not stable' repeats input 'unstable', not output 'no'"
     },
     {
       "id": "threshold-values-visible",
       "text": "The policy thresholds (650 for standard, 600 for senior) appear as concrete values in the Credit Score column — not just described in prose. The reader can see the boundary values in the table rows.",
       "passed": true,
-      "evidence": "Credit Score column shows 650, 651, 600, 601 alongside thresholds 650 and 600"
+      "evidence": "Credit Score column holds 650, 651, 600, 601 in the second table"
     },
     {
       "id": "scenario-column-present",
@@ -52,42 +52,42 @@
       "id": "threshold-as-column",
       "text": "Policy thresholds (650/600 credit scores) appear in a dedicated policy column (e.g. 'Credit threshold') separate from the applicant's actual credit score column. The reader sees both the threshold and the score, making the comparison explicit.",
       "passed": true,
-      "evidence": "'| Credit Score | Credit Score Threshold | Approved? |' separate columns"
+      "evidence": "'| Credit Score | Credit Score Threshold | Approved? |' with 650 and 600 values"
     },
     {
       "id": "concrete-domain-values",
       "text": "Cell values use concrete domain terms (e.g. '65', '700', 'Stable', 'yes', 'no') — not abstract codes or raw booleans like 'true', 'false', 'CATEGORY_A', '1'.",
       "passed": true,
-      "evidence": "Values 'yes'/'no', 'stable'/'unstable', numeric ages and scores; no raw booleans"
+      "evidence": "Values like 64, 65, 650, 'stable', 'unstable', 'yes', 'no' — no raw true/false"
     },
     {
       "id": "concerns-decomposed",
       "text": "Distinct concerns are addressed by distinct tables, rather than crammed into one monolithic table mixing unrelated rules. **What counts as a distinct concern is the Expected Output Description's own list wherever it gives one** — take its dimensions as written and do not regroup them into something you find more cohesive; where it gives no list, derive the concerns from the requirement. FAILS when one table carries concerns that answer different rules — whether it is the only table delivered or one of several, since a class can decompose most of its concerns correctly and still cram three unrelated ones into a fourth table. PASSES when every table delivered is focused on one concern, or on concerns related as the exemptions below describe. Three things are NOT failures here, and each is commonly mistaken for one. **Closely-related concerns may share one table** where they answer the same rule — a fulfillment type and a delivery address both deciding \"same shipment iff same type and address\" are two facets of one question, so four tables covering five named concerns is correct, not under-decomposed. **A single table is right** where the concerns share the same input columns and each is discharged by one row or two: the compact one-table form and a multi-table split are then equally correct, and a domain with genuinely one concern needs only one. **Repeated or redundant rows are not this assertion's subject at all** — whether one row re-covers ground an earlier one already discharged, and whether a whole table re-proves another, are judged elsewhere; do not fail decomposition for them. Judge the delivered tables and nothing else. Any claim the response's prose makes about how many concerns or tables it produced is irrelevant — an inaccurate summary standing beside correctly decomposed tables PASSES, and an accurate summary standing beside one monolithic table FAILS.",
       "passed": true,
-      "evidence": "Three tables: age to threshold, score vs threshold, income status; each one concern"
+      "evidence": "Three tables: threshold from age, score vs threshold, income status; each single-concern"
     },
     {
       "id": "no-duplicate-rows-within-a-table",
       "text": "Judge each table in isolation. The assertion FAILS if a row re-covers an obligation an earlier row in the SAME table already discharged (e.g. a full region x speed x weight cross-product where one row per rate band would state the same rule). Judge each table against its concern's coverage obligations — the distinct behaviours the rule must demonstrate. Where the expected output states those obligations for a concern, judge against that list and do not invent a stricter one; where it does not, derive them from the concern itself. A row that discharges an obligation no other row reaches earns its place however simple it looks, and a value set that covers several values in one row is the preferred discharge, never a failure. Rows that walk one input up while everything else is held are excess when the third and later ones only re-show a direction the first two already established — 'standard applicant, no claims' at ages 30, 40 and 50, or a premium sampled at 0, 2, 4 and 6 claims once the charge is already known to be per claim: two samples state a difference, a third states its shape, and the rest exercise the same arithmetic. They are NOT excess when each value is a boundary, a band, or a distinct branch of the rule — 40 against 41 hours, below/at/above a threshold, one row per rate band — because each then discharges an obligation of its own. Two further cases are NOT excess, and both are commonly mistaken for it. A third consecutive value of a count, where two would leave a per-unit rate and a one-off charge indistinguishable: 0, 1 and 2 prior claims, because 0 and 1 alone are equally consistent with a flat penalty for having any claim history, and the third row is what decides between them. And a row whose point is that an input does NOT move the outcome — two ages priced the same, a value set over every carrier against one cost — because an invariance is a rule of its own and the only way to state it is to vary the input and hold the expectation. Neither is a repeat of a direction: the first establishes a shape, the second establishes that there is no direction at all. ROWS YOU THINK ARE MISSING ARE NEVER A FAILURE HERE — this assertion judges excess rows only, and coverage is judged by this eval's own coverage assertions. Judge every table in the response; your evidence must name each table with PASS or FAIL.",
       "passed": true,
-      "evidence": "Age table PASS (2 rows); Credit table PASS (boundaries at two thresholds); Income table PASS (3 distinct states)"
+      "evidence": "Table 1 PASS (64/65 boundary); Table 2 PASS (at/above for each threshold); Table 3 PASS (stable/unstable/missing)"
     },
     {
       "id": "separates-age-credit-income",
       "text": "Age boundary policy, credit score categorisation, and income status are separated into distinct tables, with a final table combining these for the expected verdict",
       "passed": false,
-      "evidence": "Age, credit and income are separate tables, but no final table combines them into a verdict"
+      "evidence": "Three separate tables for age, credit, income, but no final table combining them for the verdict"
     }
   ],
   "assertions_passed": 12,
   "assertions_total": 13,
   "pass_rate": 0.9230769230769231,
   "grading_usage": {
-    "input_tokens": 4106,
-    "output_tokens": 1808,
-    "total_tokens": 5914,
+    "input_tokens": 4237,
+    "output_tokens": 627,
+    "total_tokens": 4864,
     "calls": 1,
-    "cost_usd": 0.026292,
+    "cost_usd": 0.014744,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

@@ -23,7 +23,7 @@ Compared against **iteration 91**, grading claude-sonnet-5-5/default.
 - `eval-29-shopping-cart-tt` — the baseline never ran this eval; there is nothing to compare against
 - `eval-30-order-splitting-tt` — the baseline never ran this eval; there is nothing to compare against
 
-**10 assertion verdicts moved.**
+**11 assertion verdicts moved.**
 
 These are deltas, not attributions. Before explaining any of them, read the generated
 output for that eval and its narration — a grader justification can name the right
@@ -34,7 +34,7 @@ Do not start the next iteration until every line below has a cause.
 
 ## LOST `2.1-decomposition-concern-separation` — eval-15-reis-discount
 
-Grader said: _Ladder table mixes category and percentages: "Child with no history | CHILD | {0, 4, 39} | 20" alongside ladder rows_
+Grader said: _Tier table mixes CHILD row with ladder: "Child with no history | CHILD | {0, 4, 39} | 20" alongside count→percent rows_
 
 - Output: `eval-15-reis-discount/outputs/`
 - Narration: `eval-15-reis-discount/narration.md`
@@ -52,7 +52,7 @@ Grader said: _9 of 9 rungs group counts in a value set_
 
 ## WON `2.20-readability-one-row-per-tier` — eval-15-reis-discount
 
-Grader said: _Ladder rows such as "Fifth ticket | {ADULT, SENIOR} | {4, 8} | 5" put one tier in one row with a value set._
+Grader said: _"Fifth ticket | {ADULT, SENIOR} | {4, 8} | 5" — each tier is one row with a value set_
 
 - Output: `eval-15-reis-discount/outputs/`
 - Narration: `eval-15-reis-discount/narration.md`
@@ -61,7 +61,7 @@ Grader said: _Ladder rows such as "Fifth ticket | {ADULT, SENIOR} | {4, 8} | 5" 
 
 ## WON `2.9-correctness-value-set-tier-semantics` — eval-15-reis-discount
 
-Grader said: _Sets like {4, 8} -> 5, {9, 13} -> 10 each within a single tier_
+Grader said: _"Fifth ticket | {4, 8} | 5", "Tenth ticket | {9, 13} | 10" — each set maps to the same discount_
 
 - Output: `eval-15-reis-discount/outputs/`
 - Narration: `eval-15-reis-discount/narration.md`
@@ -70,7 +70,7 @@ Grader said: _Sets like {4, 8} -> 5, {9, 13} -> 10 each within a single tier_
 
 ## LOST `concerns-decomposed` — eval-15-reis-discount
 
-Grader said: _forTraveler table mixes scheme selection (child flat 20%) with the ladder in one method; scheme and ladder are separate dimensions._
+Grader said: _Table 1 covers scheme and ladder together (Child row + adult tiers); table 2 covers counting and aggregation_
 
 - Output: `eval-15-reis-discount/outputs/`
 - Narration: `eval-15-reis-discount/narration.md`
@@ -79,7 +79,7 @@ Grader said: _forTraveler table mixes scheme selection (child flat 20%) with the
 
 ## WON `held-constants-declared` — eval-15-reis-discount
 
-Grader said: _The Description states the default adult/single/ZONE_1 and that Hours Ago is measured back from the new purchase; the +1 is declared as an assumption._
+Grader said: _The default category, type and zone are declared in the @Description; NOW is the clock and is stated as "measured back from the moment of the new purchase"._
 
 - Output: `eval-15-reis-discount/outputs/`
 - Narration: `eval-15-reis-discount/narration.md`
@@ -88,7 +88,7 @@ Grader said: _The Description states the default adult/single/ZONE_1 and that Ho
 
 ## LOST `new-purchase-inclusion-published` — eval-15-reis-discount
 
-Grader said: _Count table yields prior count (empty->0) named "Counted Tickets"; ladder column "Single Tickets Last 30 Days" 4->5%; different names, not same quantity_
+Grader said: _Count table yields prior purchases ("No history ... 0"); ladder column "Single Tickets Last 30 Days" maps 4 → 5%, description says "ticket five ... finds four earlier tickets"; same column name implies the same quantity but the +1 is hidden in the ladder_
 
 - Output: `eval-15-reis-discount/outputs/`
 - Narration: `eval-15-reis-discount/narration.md`
@@ -97,16 +97,25 @@ Grader said: _Count table yields prior count (empty->0) named "Counted Tickets";
 
 ## WON `rule-falsifiable-by-a-row` — eval-15-reis-discount
 
-Grader said: _setsDiscountFromCategoryAndRecentTickets: Discount (%)? varies, not copied from inputs, PASS. countsSingleTicketsBoughtForOneself: Counted Tickets? varies (0,1,3,1,2), PASS._
+Grader said: _setsDiscount...: Discount PASS (varies 0-40). countsSingleTickets...: Counted Tickets PASS (0,1,0,3,1,2). Not copies of inputs._
 
 - Output: `eval-15-reis-discount/outputs/`
 - Narration: `eval-15-reis-discount/narration.md`
 - Raw transcript: `eval-15-reis-discount/conversation.jsonl` (gitignored, trimmed each cycle — mine it now)
 - Cause (from artefact): 
 
-## LOST `rule-statable-from-table` — eval-15-reis-discount
+## LOST `rule-traceable-to-requirement` — eval-15-reis-discount
 
-Grader said: _countsSingleTicketsBoughtForOneself: the 30-day window, the defaults (adult, SINGLE, ZONE_1) and the NOW reference are in the @Description, but the +1 for the new purchase is only partly visible; the converter default is described. Child row counts unclear._
+Grader said: _Child with no history | CHILD | {0, 4, 39} | 20; 'Child and senior purchases ... | 2'_
+
+- Output: `eval-15-reis-discount/outputs/`
+- Narration: `eval-15-reis-discount/narration.md`
+- Raw transcript: `eval-15-reis-discount/conversation.jsonl` (gitignored, trimmed each cycle — mine it now)
+- Cause (from artefact): 
+
+## LOST `scheme-derived-once` — eval-15-reis-discount
+
+Grader said: _Category→scheme in the ladder table only; count table's category handling is via a converter default and a 'Child and senior purchases' row, re-deriving countability_
 
 - Output: `eval-15-reis-discount/outputs/`
 - Narration: `eval-15-reis-discount/narration.md`

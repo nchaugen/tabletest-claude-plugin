@@ -2320,6 +2320,9 @@ async function gradeOne(evalDef, iterationDir, model, gradingSuffix = null, prov
         }
         missing = missingAssertionIds(batch, llmGrading.assertions);
         if (missing.length === 0) break;
+        // Keep what the grader wrote: an omission is either a short answer or a response the JSON
+        // repair cut, and only the raw text tells them apart. Untracked (`*.log`).
+        fs.writeFileSync(path.join(evalDir, "grading-omitted-response.log"), gradingText, "utf-8");
         log(`  ⟳ Eval ${evalDef.id} — grader omitted ${missing.join(", ")}; retrying batch`);
       }
       if (missing.length > 0) {
