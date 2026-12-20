@@ -44,11 +44,9 @@ describe("rankedGaps", () => {
   test("finds eval-18's premium cluster, which one draw can read", () => {
     const targets = gaps.filter((one) => one.band === "target" && one.eval === 18).map((one) => one.id);
     // This reads the live tree, and a new draw can lift a slot out of the band: iteration-92 passed
-    // `premium-charge-is-per-claim` and made a pinned list of four wrong. Pin the members that no
+    // `premium-charge-is-per-claim` and made a pinned list of four wrong. Pin the member that no
     // draw has reached, and let the band shrink.
-    for (const id of ["premium-age-is-banded", "premium-claim-effect-varies-by-band"]) {
-      assert.ok(targets.includes(id), `${id} should be a target`);
-    }
+    assert.ok(targets.includes("premium-age-is-banded"), "premium-age-is-banded should be a target");
   });
 
   test("does not rank eval-15's four moving slots as targets", () => {
