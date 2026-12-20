@@ -280,9 +280,10 @@
     {
       "eval": 23,
       "assertion": "no-duplicate-rows-within-a-table",
-      "expected": true,
+      "expected": false,
       "confidence": "firm",
-      "basis": "One table, eleven rows, no row re-covering a discharged obligation. The threshold pairs straddle their boundary and differ in outcome ('40 | 650 | REJECTED' against '40 | 651 | APPROVED'), so both earn a place. The last two rows look alike but are not: 'Below threshold rejects regardless of stable income | {true, false}' shows the score rule beating a known income state, while 'Below threshold rejects even with missing income info | (blank)' shows it beating the unknown state that otherwise yields PENDING_REVIEW. Distinct obligations."
+      "basis": "Row 9, 'Senior qualifying score with missing income information | 70 | 610 | (blank) | PENDING_REVIEW', re-covers row 8, '40 | 700 | (blank) | PENDING_REVIEW'. expected_output.md states one obligation for unknown income ('three rows holding age and score fixed, varying only income'; its table has one row, 'Qualifies but income unknown'), and the assertion says to judge against that list. The senior threshold is already discharged by rows 3 to 6, so row 9 shows no behaviour of its own. The other ten rows each hold an obligation, as the first reading found.",
+      "history": "CORRECTED 2026-12-20. Was PASS; that reading weighed the threshold pairs and the last two rows and never weighed row 9. Caught by five Sonnet 5.5 gradings (default effort twice, xhigh, think-first, captured thinking) that all named the same row."
     },
     {
       "eval": 23,
@@ -315,9 +316,10 @@
     {
       "eval": 25,
       "assertion": "options-as-map",
-      "expected": true,
+      "expected": false,
       "confidence": "firm",
-      "basis": "Added 2026-07-25 to resolve a medium/high grading-effort divergence. The output collapses the three package options into one Options column bound to Map<String, String>? (hazmatHandlingSurcharge, fragileSurcharge, insuranceSurcharge), which is exactly what the assertion requires, and not three mostly-blank columns. m1 failed it for using a blank cell on the no-options row instead of [:] - but the assertion's own last sentence permits both: \"Rows with no options use a blank cell or [:]\". m1 graded against the skill's [:]-for-empty teaching rather than the assertion text. The genuine defect here (buildOptions as a private helper instead of a @TypeConverter) belongs to options-type-converter, which eval-25 already fails."
+      "basis": "The output uses one Options map column, and its no-options rows are blank: 'No special handling |  | 7.50'. The assertion text now ends 'A row with no options uses [:], NEVER a blank cell ... FAILS when an options column exists but its no-options row is blank', so the blank rows fail it.",
+      "history": "CORRECTED 2026-12-20. Was PASS, read against a text whose last sentence permitted a blank cell on a no-options row ('Rows with no options use a blank cell or [:]'). The text now says the opposite. Caught by four Sonnet 5.5 gradings that all failed it and quoted the row."
     },
     {
       "eval": 25,
