@@ -43,12 +43,12 @@ describe("rankedGaps", () => {
 
   test("finds eval-18's premium cluster, which one draw can read", () => {
     const targets = gaps.filter((one) => one.band === "target" && one.eval === 18).map((one) => one.id);
-    assert.deepEqual(targets.sort(), [
-      "premium-age-is-banded",
-      "premium-charge-is-per-claim",
-      "premium-claim-effect-varies-by-band",
-      "separates-decision-and-premium",
-    ]);
+    // This reads the live tree, and a new draw can lift a slot out of the band: iteration-92 passed
+    // `premium-charge-is-per-claim` and made a pinned list of four wrong. Pin the members that no
+    // draw has reached, and let the band shrink.
+    for (const id of ["premium-age-is-banded", "premium-claim-effect-varies-by-band"]) {
+      assert.ok(targets.includes(id), `${id} should be a target`);
+    }
   });
 
   test("does not rank eval-15's four moving slots as targets", () => {
@@ -73,7 +73,9 @@ describe("gapsForEval and parseArgs", () => {
 
   test("counts every draw of one eval against its reference", () => {
     const { gaps } = gapsForEval(9, "tabletest");
-    assert.ok(gaps.every((one) => one.of === 9), "eval-9 stores nine draws beside its reference");
+    // The live tree gains a draw with each run of eval-9 (iteration-92 was the tenth), so pin the
+    // floor and that every slot counts the same draws.
+    assert.ok(gaps.every((one) => one.of >= 9 && one.of === gaps[0].of), "every slot counts each stored draw of eval-9");
   });
 
   test("defaults the skill and reads the band filter", () => {
