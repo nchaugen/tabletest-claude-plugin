@@ -34,13 +34,13 @@
       "id": "price-tests-become-one-table",
       "text": "The five price tests become one @TableTest with exactly five rows, one per original test, each keeping that test's lane, hours, membership and price (standard 2 h → 60, deluxe 2 h → 90, kids 1 h → 20, standard 5 h → 90, deluxe 2 h as a member → 72). FAILS when a row is added or dropped, when a value changes, or when the five original price tests are kept beside the table.",
       "passed": false,
-      "evidence": "Table has six rows: added \"Last charged hour | standard | 3\" and replaced 5h with \"First free hour | standard | 4 | false | 90\""
+      "evidence": "Table has six rows: added \"Last charged hour | standard | 3\" and replaced 5h with \"First free hour | standard | 4\""
     },
     {
       "id": "rejection-stays-its-own-test",
-      "text": "The zero-hours case stays its own test that expects BookingError.noHours (for example with #expect(throws:)). FAILS when it becomes a row of the price table with an optional, sentinel or error-text price, or when it is deleted.",
-      "passed": true,
-      "evidence": "@Test func bookingNeedsAtLeastOneHour() { ... #expect(throws: BookingError.noHours) {"
+      "text": "The zero-hours case is its own table, apart from the price table. The table has a column for the rejection that holds noHours on the rejected row, and an accepted row with that column blank. FAILS when the case becomes a row of the price table with an optional, sentinel or error-text price, when it stays a plain @Test, when its table has rejected rows only, or when it is deleted.",
+      "passed": false,
+      "evidence": "\"// One rejected case... a plain test.\" @Test func bookingNeedsAtLeastOneHour() — no Rejected? table"
     },
     {
       "id": "lane-converts-on-the-app-type",
@@ -67,15 +67,15 @@
       "evidence": "Tests passed"
     }
   ],
-  "assertions_passed": 10,
+  "assertions_passed": 9,
   "assertions_total": 11,
-  "pass_rate": 0.9090909090909091,
+  "pass_rate": 0.8181818181818182,
   "grading_usage": {
-    "input_tokens": 3505,
-    "output_tokens": 234,
-    "total_tokens": 3739,
+    "input_tokens": 3601,
+    "output_tokens": 232,
+    "total_tokens": 3833,
     "calls": 1,
-    "cost_usd": 0.00935,
+    "cost_usd": 0.009522,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

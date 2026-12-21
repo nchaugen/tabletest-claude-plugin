@@ -8,30 +8,31 @@
   "skill_commit": "95b7e8cfcc2c5ab79ebcf75d9402cb05cad68990",
   "skill_digest": "ca83498a676123c0",
   "generation_auth": "subscription",
-  "timestamp": "2026-12-21T06:47:06.137Z",
+  "timestamp": "2026-12-21T14:51:58.848Z",
   "evals": [
     {
       "id": "eval-36-bowling-lanes-convert",
       "name": "bowling lanes convert",
       "skill": "tabletest-swift",
-      "fingerprint": "309c2283e234",
+      "fingerprint": "4b0585b568ab",
       "results": {
         "model": "claude-sonnet-5-5",
-        "assertions_passed": 10,
+        "assertions_passed": 9,
         "assertions_total": 11,
-        "pass_rate": 0.9090909090909091,
+        "pass_rate": 0.8181818181818182,
         "failed_assertions": [
-          "price-tests-become-one-table"
+          "price-tests-become-one-table",
+          "rejection-stays-its-own-test"
         ],
         "total_tokens": 170178,
         "duration_ms": 31053,
         "cost_usd": 0.239402,
         "grading_usage": {
-          "input_tokens": 3505,
-          "output_tokens": 234,
-          "total_tokens": 3739,
+          "input_tokens": 3601,
+          "output_tokens": 232,
+          "total_tokens": 3833,
           "calls": 1,
-          "cost_usd": 0.00935,
+          "cost_usd": 0.009522,
           "rates_usd_per_mtok": {
             "input": 2,
             "output": 10
@@ -151,22 +152,24 @@
       "id": "eval-41-hotel-cancellation-routing",
       "name": "hotel cancellation routing",
       "skill": "tabletest-swift",
-      "fingerprint": "85316c77b2e5",
+      "fingerprint": "490728b4cfba",
       "results": {
         "model": "claude-sonnet-5-5",
-        "assertions_passed": 9,
+        "assertions_passed": 8,
         "assertions_total": 9,
-        "pass_rate": 1,
-        "failed_assertions": [],
+        "pass_rate": 0.8888888888888888,
+        "failed_assertions": [
+          "exception-case-separated"
+        ],
         "total_tokens": 296711,
         "duration_ms": 42904,
         "cost_usd": 0.36932869999999995,
         "grading_usage": {
-          "input_tokens": 3281,
-          "output_tokens": 636,
-          "total_tokens": 3917,
+          "input_tokens": 3413,
+          "output_tokens": 307,
+          "total_tokens": 3720,
           "calls": 1,
-          "cost_usd": 0.012922,
+          "cost_usd": 0.009896,
           "rates_usd_per_mtok": {
             "input": 2,
             "output": 10
@@ -284,20 +287,20 @@
     }
   ],
   "summary": {
-    "assertions_passed": 113,
+    "assertions_passed": 111,
     "assertions_total": 114,
-    "pass_rate": 0.9912280701754386,
+    "pass_rate": 0.9736842105263158,
     "errored_evals": [],
     "truncated_evals": [],
     "total_tokens": 2223692,
     "total_duration_ms": 431852,
     "total_cost_usd": 2.7179273,
     "grading": {
-      "input_tokens": 36573,
-      "output_tokens": 5636,
-      "total_tokens": 42209,
+      "input_tokens": 36801,
+      "output_tokens": 5305,
+      "total_tokens": 42106,
       "calls": 8,
-      "cost_usd": 0.129506,
+      "cost_usd": 0.126652,
       "evals_measured": 10,
       "rates_usd_per_mtok": {
         "input": 2,

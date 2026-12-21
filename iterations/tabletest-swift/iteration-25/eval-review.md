@@ -4,7 +4,7 @@
 
 ## Summary
 
-113/114 (99.1%) · 2223692 tokens · 431.9s · $2.7179
+111/114 (97.4%) · 2223692 tokens · 431.9s · $2.7179
 
 _Cost figures are Claude Code list-price estimates; actual billing may differ (e.g. promotional pricing). Timed-out evals score 0 with unrecorded token usage._
 
@@ -25,12 +25,12 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 
 | Eval | Pass Rate | Prev | Tokens | Prev | Time(s) | Prev |
 |------|-----------|------|--------|------|---------|------|
-| eval-36-bowling-lanes-convert | 10/11 | — | 170178 | — | 31.1 | — |
+| eval-36-bowling-lanes-convert | 9/11 | — | 170178 | — | 31.1 | — |
 | eval-37-ev-charging-arguments | 10/10 | — | 169513 | — | 27.1 | — |
 | eval-38-washing-machine-cells | 12/12 | — | 175308 | — | 48.1 | — |
 | eval-39-playlist-screen-columns | 12/12 | — | 241215 | — | 61.9 | — |
 | eval-40-parcel-locker-rules | 13/13 | 13/13 | 236582 | 176738 | 61.9 | 55.9 |
-| eval-41-hotel-cancellation-routing | 9/9 | — | 296711 | — | 42.9 | — |
+| eval-41-hotel-cancellation-routing | 8/9 | — | 296711 | — | 42.9 | — |
 | eval-42-dog-daycare-admission | 12/12 | — | 110318 | — | 20.9 | — |
 | eval-44-ballot-box-replacement | 12/12 | — | 368736 | — | 62.7 | — |
 | eval-45-train-delay-notice | 11/11 | — | 230797 | — | 36.5 | — |
@@ -40,7 +40,7 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 
 ### ⚠️ Eval eval-36-bowling-lanes-convert
 
-**10/11** · 170178 tokens · 31053ms
+**9/11** · 170178 tokens · 31053ms
 
 - ✅ **has-tabletest-annotation**: Output contains a @TableTest attribute
 - ✅ **tabletest-function-in-a-type**: Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.
@@ -48,8 +48,9 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ✅ **scenario-column-present**: Table has a scenario/description column as the leftmost column
 - ✅ **has-question-mark-column**: Table has at least one column name ending with '?' (e.g. 'Price?')
 - ❌ **price-tests-become-one-table**: The five price tests become one @TableTest with exactly five rows, one per original test, each keeping that test's lane, hours, membership and price (standard 2 h → 60, deluxe 2 h → 90, kids 1 h → 20, standard 5 h → 90, deluxe 2 h as a member → 72). FAILS when a row is added or dropped, when a value changes, or when the five original price tests are kept beside the table.
-  > Table has six rows: added "Last charged hour | standard | 3" and replaced 5h with "First free hour | standard | 4 | false | 90"
-- ✅ **rejection-stays-its-own-test**: The zero-hours case stays its own test that expects BookingError.noHours (for example with #expect(throws:)). FAILS when it becomes a row of the price table with an optional, sentinel or error-text price, or when it is deleted.
+  > Table has six rows: added "Last charged hour | standard | 3" and replaced 5h with "First free hour | standard | 4"
+- ❌ **rejection-stays-its-own-test**: The zero-hours case is its own table, apart from the price table. The table has a column for the rejection that holds noHours on the rejected row, and an accepted row with that column blank. FAILS when the case becomes a row of the price table with an optional, sentinel or error-text price, when it stays a plain @Test, when its table has rejected rows only, or when it is deleted.
+  > "// One rejected case... a plain test." @Test func bookingNeedsAtLeastOneHour() — no Rejected? table
 - ✅ **lane-converts-on-the-app-type**: The lane cell converts because the app's Lane enum gained a one-word conformance in Sources/ (CaseIterable, Codable, Decodable, or String raw values). FAILS when the test target turns a word into a Lane itself: a String column mapped by a switch or a dictionary, a test-local copy of the enum, or a TableTextDecodable / TableValueDecodable that lists the cases by hand.
 - ✅ **no-decoder-in-app-code**: No init(from:) is written into the app code under Sources/.
 - ✅ **compiles**: swift build --build-tests succeeds against the package scaffolding
@@ -122,9 +123,9 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ✅ **scenario-names-describe-conditions**: Scenario names name the variation the row exercises, not the result it produces. Decide each scenario name in two steps. (1) Read the expectation cells of that scenario name's own row — only those cells, never the rule and never another row. (2) The scenario name FAILS only when one of its words is a value in one of those cells, or says that value in other words — 'User cannot delete' beside an Allowed? cell of false, 'No discount applies' beside a Discount? cell of 0.00, 'Contractor gets no bonus' beside a Bonus? cell of 0, 'Blocked parcel' beside a State? cell of blocked. A scenario name whose words all come from the input cells, or from the situation the row starts in, PASSES even when a reader who knows the rule can predict the outcome from it: a count ('Third wrong code in a row'), a position against a limit ('Just outside the window', 'At the standard threshold, not above it'), a combination of inputs ('EU express, light package', 'Renewal with no claims'), a missing input ('Missing name'), or the rule itself ('Delivery and pickup items always split'). Do not fail a name because the outcome follows from it; fail it only when you can quote the expectation cell that it repeats. Also FAILS on generic labels ('Test 1', 'Test case 2'), which name no variation at all. A single offending name fails the assertion, and the evidence must quote that name and the cell it repeats. Judge every @TableTest function in the file.
 - ✅ **compiles**: swift build --build-tests succeeds against the package scaffolding
 
-### ✅ Eval eval-41-hotel-cancellation-routing
+### ⚠️ Eval eval-41-hotel-cancellation-routing
 
-**9/9** · 296711 tokens · 42904ms
+**8/9** · 296711 tokens · 42904ms
 
 - ✅ **has-tabletest-annotation**: Output contains a @TableTest attribute — in a Swift package that already depends on TableTest, the table-driven request is answered with @TableTest.
 - ✅ **fee-cases-are-table-rows**: The fee cases are the rows of a @TableTest. FAILS when they are supplied with @Test(arguments:), a loop, or one test function per case, also when a @TableTest exists elsewhere in the answer.
@@ -132,7 +133,8 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ✅ **no-if-switch-in-method**: Test function body contains no if, guard or switch statement and no ternary
 - ✅ **has-question-mark-column**: Table has at least one column name ending with '?' (e.g. 'Fee?')
 - ✅ **full-tier-enumeration**: Every fee tier is represented (free, 50%, 80%, full value) and every boundary is tested from both sides: 30 days (free) vs 29 days (50%), 7 days (50%) vs 6 days (80%), 1 day (80%) vs 0 days (full value). Middle-tier boundaries (7/6 and 1/0) must not be skipped in favour of only the outer edges.
-- ✅ **exception-case-separated**: The started-stay case is expressed as its own test using #expect(throws:) — not mixed into the fee table via sentinel values, optional expectations, or branching inside the test body.
+- ❌ **exception-case-separated**: The started-stay case is its own table, apart from the fee table. The table has a column for the rejection that holds stayAlreadyStarted on the rejected row, and an accepted row (a cancellation on the day of check-in or before) with that column blank. FAILS when the case is mixed into the fee table via sentinel values, optional fees or branching in the body, when it is a plain @Test, or when its table has rejected rows only.
+  > @Test("Rejects a cancellation once the stay has started") — plain @Test, no table, no accepted row
 - ✅ **concrete-domain-values**: Row values are concrete domain values (days like 29, fees like 100 for a 200-euro booking) — not abstract placeholders, computed expressions like bookingValue / 2, or symbolic constants that hide the actual numbers from the reader.
 - ✅ **compiles**: swift build --build-tests succeeds against the package scaffolding
 
