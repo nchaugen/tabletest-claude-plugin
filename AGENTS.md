@@ -339,12 +339,35 @@ edits apply immediately; `skills/` changes only after committing.
 ### Analysing a variant outcome
 
 **Gate: do not start the next iteration until every entry in the run's `analysis-todo.md` has a
-cause filled in from an artefact.** Each run writes that file next to `eval-review.md`, listing
-every assertion whose verdict moved against the comparison baseline, with the grader's words and
-the paths that explain it. It exists because the loss list *reads* like evidence — it arrives
-compact and causal-sounding — so opening the artefacts feels like confirming what you already
-know. That is the trap, and skipping the step has produced a confident wrong fix list and a wasted
+cause line.** The cause is one of two kinds, and the slot's base rate decides which
+(`node scripts/compare-official.js --skill <skill> [--variant <name>] --iteration N` prints it):
+
+| The moved slot | Cause line |
+|---|---|
+| Its prior holds both P and F ("moves on its own"), or it moved once on a slot with one prior draw | `Moves on its own; not read.` Do not open the artefact. |
+| Its prior is stable (all P, then F; or all F, then P) and it is a target or a sentinel of the change | Read `outputs/` and `narration.md`, and write the cause from them. |
+| Its prior is stable and it is not a target | Draw the eval once more. Read the artefact only if the slot moves the same way again. |
+
+Three rules go with the table:
+
+- **Ask a binary question with a large expected effect.** "Does the agent still merge the rules?"
+  has an answer in 2 to 5 draws. "Did the names get a little better?" has none: with that many
+  draws, 0 of 5 differs from 5 of 5, and 60% does not differ from 80%.
+- **A total is not a result.** Report the target slots and the sentinels, with their draws
+  ("2 of 2, before 2 of 5"). The suite total spreads by about 5 slots between identical gradings.
+- **A second draw comes before a reading, and a deletion before a new sentence.** A slot that
+  returns on the next draw needs no cause. When a regression repeats, first try the removal of the
+  text that the narration quotes; a removal needs a regression check and no proof of a gain.
+
+When you do read, the loss list is not the evidence. It arrives compact and causal-sounding, so
+opening the artefacts feels like confirming what you already know. That is the trap, and skipping
+the artefact for a slot you intend to explain has produced a confident wrong fix list and a wasted
 iteration.
+
+This rule replaced "every moved verdict gets a cause from an artefact" on 2026-12-21. On that day
+the four closing runs of one batch moved about 45 slots. About half had a prior of both P and F,
+9 of the 10 stable losses that were drawn again returned, and the one regression of the batch
+showed as a slot that failed in 3 of 5 draws with the same sentence in each narration.
 
 **Read the coverage line before the deltas.** The to-do opens with `N of M evals comparable`. An
 empty moved list satisfies the gate vacuously if nothing was comparable, so the two cases are now

@@ -3108,7 +3108,8 @@ function analysisTodoMarkdown(comparison, context, evidenceFor = () => null) {
   md += `output for that eval and its narration — a grader justification can name the right\n`;
   md += `assertion and still name the wrong cause, and graders do misfire outright. Fill in the\n`;
   md += `cause line from the artefact, not from the justification.\n\n`;
-  md += `Do not start the next iteration until every line below has a cause.\n`;
+  md += `Do not start the next iteration until every line below has a cause. A slot whose prior\n`;
+  md += `holds both P and F gets "Moves on its own; not read." (AGENTS.md, Analysing a variant outcome).\n`;
   for (const m of moved) {
     md += `\n## ${m.direction === "lost" ? "LOST" : "WON"} \`${m.assertion}\` — ${m.eval}\n\n`;
     const evidence = evidenceFor(m);
