@@ -14,8 +14,10 @@ column. The body makes one `#expect` with no branching.
 
 ## The started stay
 
-A separate `@Test` with `#expect(throws: CancellationError.stayAlreadyStarted)` for a negative
-number of days. It is not a row of the fee table with a sentinel or optional fee.
+A table of its own with a `Rejected?` column: a cancellation on the day of check-in is accepted
+(blank), and a negative number of days is rejected with `stayAlreadyStarted`. It is not a plain
+`@Test`, which is missing from an exported report. It is not a row of the fee table with a sentinel
+or optional fee, and not a table of rejected rows only.
 
 ## Equally good
 

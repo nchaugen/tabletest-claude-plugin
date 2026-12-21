@@ -1,5 +1,5 @@
 One `@TableTest` inside `LanePriceTests` that replaces the five price tests, and the zero-hours
-test kept as its own plain `@Test`. The tests pass.
+case as a table of its own. The tests pass.
 
 ## The table
 
@@ -25,8 +25,10 @@ a test-local copy of the enum, a `TableTextDecodable` that maps words to cases b
 
 ## The rejection
 
-The zero-hours test expects `BookingError.noHours` with `#expect(throws:)`. It stays a separate
-test. It is not a row of the price table with an optional or a sentinel price.
+The zero-hours case is a table of its own with a `Rejected?` column: a booking of one hour is
+accepted (blank), and a booking of zero hours is rejected with `noHours`. A plain `@Test` is missing
+from an exported report, so the rule would be lost there. It is not a row of the price table with
+an optional or a sentinel price, and not a table of rejected rows only.
 
 ## Equally good
 

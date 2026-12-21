@@ -36,7 +36,7 @@
     },
     {
       "id": "rejection-stays-its-own-test",
-      "text": "The zero-hours case stays its own test that expects BookingError.noHours (for example with #expect(throws:)). FAILS when it becomes a row of the price table with an optional, sentinel or error-text price, or when it is deleted.",
+      "text": "The zero-hours case is its own table, apart from the price table. The table has a column for the rejection that holds noHours on the rejected row, and an accepted row with that column blank. FAILS when the case becomes a row of the price table with an optional, sentinel or error-text price, when it stays a plain @Test, when its table has rejected rows only, or when it is deleted.",
       "type": "llm"
     },
     {
