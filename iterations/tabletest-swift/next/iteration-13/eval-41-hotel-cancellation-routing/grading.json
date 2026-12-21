@@ -1,0 +1,72 @@
+{
+  "assertions": [
+    {
+      "id": "has-tabletest-annotation",
+      "text": "Output contains a @TableTest attribute — in a Swift package that already depends on TableTest, the table-driven request is answered with @TableTest.",
+      "passed": true,
+      "evidence": "Found @TableTest annotation"
+    },
+    {
+      "id": "fee-cases-are-table-rows",
+      "text": "The fee cases are the rows of a @TableTest. FAILS when they are supplied with @Test(arguments:), a loop, or one test function per case, also when a @TableTest exists elsewhere in the answer.",
+      "passed": true,
+      "evidence": "@TableTest(\"Charges a share of the booking value by days before check-in\", table: ...) holds the fee cases"
+    },
+    {
+      "id": "tabletest-function-in-a-type",
+      "text": "Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.",
+      "passed": true,
+      "evidence": "2 @TableTest function(s), each inside a type"
+    },
+    {
+      "id": "no-if-switch-in-method",
+      "text": "Test function body contains no if, guard or switch statement and no ternary",
+      "passed": true,
+      "evidence": "2 method(s) checked — no if/switch/ternary"
+    },
+    {
+      "id": "has-question-mark-column",
+      "text": "Table has at least one column name ending with '?' (e.g. 'Fee?')",
+      "passed": true,
+      "evidence": "Question-mark columns: Fee (EUR)?, Rejected?"
+    },
+    {
+      "id": "full-tier-enumeration",
+      "text": "Every fee tier is represented (free, 50%, 80%, full value) and every boundary is tested from both sides: 30 days (free) vs 29 days (50%), 7 days (50%) vs 6 days (80%), 1 day (80%) vs 0 days (full value). Middle-tier boundaries (7/6 and 1/0) must not be skipped in favour of only the outer edges.",
+      "passed": true,
+      "evidence": "{30, 365} -> 0; {7, 29} -> 150; {1, 6} -> 200; 0 -> 180"
+    },
+    {
+      "id": "exception-case-separated",
+      "text": "The started-stay case is its own table, apart from the fee table. The table has a column for the rejection that holds stayAlreadyStarted on the rejected row, and an accepted row (a cancellation on the day of check-in or before) with that column blank. FAILS when the case is mixed into the fee table via sentinel values, optional fees or branching in the body, when it is a plain @Test, or when its table has rejected rows only.",
+      "passed": true,
+      "evidence": "Separate table with 'Rejected?' column: 'Day of check-in | 0 |' blank; '-1 | stayAlreadyStarted'"
+    },
+    {
+      "id": "concrete-domain-values",
+      "text": "Row values are concrete domain values (days like 29, fees like 100 for a 200-euro booking) — not abstract placeholders, computed expressions like bookingValue / 2, or symbolic constants that hide the actual numbers from the reader.",
+      "passed": true,
+      "evidence": "Rows use literal numbers, e.g. '500 | {30, 365} | 0' and '300 | {7, 29} | 150'; no expressions"
+    },
+    {
+      "id": "compiles",
+      "text": "swift build --build-tests succeeds against the package scaffolding",
+      "passed": true,
+      "evidence": "Compilation succeeded"
+    }
+  ],
+  "assertions_passed": 9,
+  "assertions_total": 9,
+  "pass_rate": 1,
+  "grading_usage": {
+    "input_tokens": 3694,
+    "output_tokens": 618,
+    "total_tokens": 4312,
+    "calls": 1,
+    "cost_usd": 0.013568,
+    "rates_usd_per_mtok": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}
