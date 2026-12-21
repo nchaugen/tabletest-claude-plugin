@@ -179,7 +179,8 @@ func hasRoomBelowCapacity(binCapacity: Int, items: Int, roomLeft: Bool) {
 - An empty value set is an error.
 
 **Count the cases, not the rows.** A row with a value set of three elements is three cases. When
-you convert tests, the number of cases stays the same, or your answer explains the change.
+you convert tests, no case is lost. A row that crossing the input columns adds is a new case, and
+the number of cases rises. Your answer explains each change of the number.
 
 ### Comments and Formatting
 
@@ -404,12 +405,6 @@ private func errorThrown<E: Error>(as type: E.Type, by action: () throws -> Void
 with `#expect(throws: DoseError.belowMinimum) { … }`. Several are a table with a `Rejected?` column,
 never one `#expect(throws:)` that every row shares.
 
-**A rejection that leaves the state unchanged needs a row where the state changes.** Show the state
-before and after the call as columns, and keep the accepted case as a row of the table. Without that
-row, the after-state column is the same in every row, and no row shows that the test can see a
-change. Where the accepted case is its own table, the unchanged state is one row, with a value set of
-the reasons.
-
 ### A Threshold the Code Holds
 
 A threshold column holds the one limit that the row's boundary straddles. **A ladder is not a
@@ -486,6 +481,7 @@ workflows.
 <!-- BEGIN GENERATED table-design-checks — do not edit here; source is shared/table-design/ -->
 
 - [ ] **One rule per table**: every row and column serves this table's one axis; a behaviour you cannot name without "and" has been split, and a rule that is a conjunction of independent conditions has one table per condition rather than their cross-product — but inputs that are contributions to one combined answer stay in one table, with rows that show them combining
+- [ ] **Inputs that decide**: each input column is something the rule reads to decide the result — a situation, an action or judged data — and no scenario name states a deciding input that no column holds
 - [ ] **Complete outputs**: all observable outputs of the same rule sit in one table, and every expectation column there is exercised by the rows that table varies — one constant down all rows, or moving only as a side effect of another, belongs to a different rule's table
 - [ ] **Decomposed, not over-split**: no table mixes concerns (blank-throughout columns, qualified scenario names, two groups of expectation columns), no table carries both a value and the raw data another rule derives it from, and no set of same-fixture tables reports one expectation column that a family column would collapse
 - [ ] **Combining tables prove an interaction**: any table exercising several rules together shows behaviour the single-rule tables cannot (a precedence, an ordering), not the earlier rules re-run end to end
@@ -494,9 +490,9 @@ workflows.
 - [ ] **Every tier once**: a tier ladder has one row per tier — all of them, none twice — and every boundary is exercised from both sides at the finest unit the rule distinguishes, whether by two rows or by a value set whose end members are the tier's own edges, middle tiers included, and a boundary an input reaches through a formula straddled like any other; where one ladder repeats across classes that share its boundary positions, the straddling pairs appear in one class and the rest carry one row per tier
 - [ ] **Value set semantics**: value sets appear only where every value produces the same result, never as shorthand for "test several values"; an input this rule claims not to affect the outcome varies across the values it ignores, while an input another rule owns is held at one valid value
 - [ ] **Stateful rows independent**: transition rows carry their own before-state and after-state; no row depends on another having run
-- [ ] **Held constants declared**: every value the outcome depends on that the table fixes for all rows is a column where it can be one — always so for a threshold or limit the rule turns on — and otherwise named in the title or description as held fixed; never left only in the test body, a field, a conversion helper, or a comment; a value already shown as a column needs nothing further on any surface
+- [ ] **Held constants declared**: every value the outcome depends on that the table fixes for all rows is a column where it can be one — always so for a threshold or limit the rule turns on — and otherwise named in the title or description as held fixed; never left only in the test body, a field, a conversion conformance or a member of the cell's own type, or a comment; a value already shown as a column needs nothing further on any surface
 - [ ] **Titles form an index**: read the titles as a sorted list — each states an action the code performs (not a label for a topic), one grammatical shape runs across them, and no three share an uninformative opener
-- [ ] **No scenario name restates its own row's answer**: read each scenario name beside the expectation cells of that row — none states or paraphrases one of them, and none is a generic label
+- [ ] **No scenario name restates its own row**: read each scenario name beside its row — no word of it is, or paraphrases, a value in an expectation cell of that row, none is a generic label, and none only repeats the input cells
 - [ ] **Expectation columns marked**: at least one column uses the `?` suffix (never a prefix), no input column does, and a compound result stays a native collection rather than a flattened string
 - [ ] **Rejection expressed as data**: rejected rows carry the error type or reason in an expectation column, never a hardcoded outcome in the body; accepted and rejected rows share a table only where striking the rejected rows would leave a table stating nothing, and no row branches the assertion
 - [ ] **Concrete values**: expectation values are literal domain values traceable to the input columns of their own row — not abstract codes, and not hidden behind named constants
@@ -511,9 +507,6 @@ workflows.
 
 **Input columns:**
 
-- [ ] **Deciding inputs**: each input column is something the code reads to decide the result — a
-  situation, an action or judged data — and no scenario name states a deciding input that no column
-  holds
 - [ ] **Crossed inputs**: every combination of the input columns' values has a row, or a value set
   shows that it does not matter
 
@@ -538,7 +531,7 @@ workflows.
 - [ ] **Optional for blank**: a column that can be blank has an optional parameter
 - [ ] **Computed arguments kept**: a `@Test(arguments:)` over a collection from the app stays, with
   its reason
-- [ ] **Counts kept** (conversions only): the number of cases is the same as before, or the answer
-  explains the change
+- [ ] **No case lost** (conversions only): every case of the old tests is a case of a table; the
+  number of cases rises with the rows that crossing adds, and the answer explains each change
 - [ ] **Old framework removed** (XCTest only): no `XCTAssert…`, `XCTestCase` or unused `import XCTest`
 - [ ] **It builds**: `swift build --build-tests` succeeds, so every table parses

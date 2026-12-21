@@ -3,6 +3,10 @@
 Cell values are concrete, meaningful domain data — not abstract flags, codes, or placeholders. An
 expectation value is traceable to the input values in its own {{row}}.
 
+A situation or an action named in domain words — `intensive care`, `stops the drug` — is a concrete
+value, not an abstract label: it is the value of that input (*Choose the Input Columns by What Decides
+the Result*).
+
 **An expectation naming something that appears nowhere in the {{row}} is a value hardcoded in the
 test, not a value the table states.** The reader then cannot understand the table without reading the
 code, which is the one thing the table exists to prevent.

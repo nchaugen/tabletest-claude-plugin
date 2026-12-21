@@ -51,6 +51,99 @@ implementation: five concern tables suggest five functions.
 func decidesFitnessToFly(hoursSinceRest: Int, maxDutyHours: Int, fitToFly: Bool) { ... }
 ```
 
+### Choose the Input Columns by What Decides the Result
+
+**Before you write an input column, ask what the rule reads to decide the result.** Each such input
+is a column. An input is one of three kinds:
+
+- **the situation** the row starts in — where a request came from, the state of a record;
+- **the action** the user takes — adds an item, stops a drug, changes nothing;
+- **the data** that the rule judges.
+
+A column that only holds the data that builds the situation is not an input.
+
+**The sign of a wrong column: the scenario name states what decides the row, and no column does.**
+The columns hold two whole records, and the reader must compare them to find the difference that the
+name states. Make that difference the column. The name stays: it now says in a
+reader's words what the columns hold.
+
+**Data is the input only when the rule is about that data.** A rule about what a record contains
+takes the record. A rule about what the user did to the record takes the action.
+
+**Name a situation or an action in domain words.** The word is the concrete value of that input. It
+is not a placeholder.
+
+A test-local enum with `String` raw values reads the word, and builds the fixture from it.
+
+**An output is a projection of the actual result** — the property of the result that the rule
+decides, such as `review.signOffs`. Never compute the expectation from the inputs in the test. **An
+enum result is not split into projections**: compare the whole case, written as Swift spells it (see
+*Enums with Associated Values*).
+
+**Cross the input columns to find the missing rows.** List the values of each input column, and look
+at each combination. A combination with no row is a missing row, or a value set on a row that shows
+the input does not matter.
+
+Before — two whole prescriptions per row, and only the scenario name says what the nurse did:
+
+```
+Scenario                      | Ward           | Prescription On File   | Prescription On Screen | Sign-offs?
+Dose raised on the ward       | general ward   | [paracetamol: 1 g x 4] | [paracetamol: 2 g x 4] | [secondNurse]
+Dose raised in intensive care | intensive care | [paracetamol: 1 g x 4] | [paracetamol: 2 g x 4] | [secondNurse, pharmacist]
+Drug stopped                  | general ward   | [paracetamol: 1 g x 4] |                        | [secondNurse]
+```
+
+After — the situation and the action are the columns:
+
+```swift
+/// Fixture: the standing order is paracetamol 1 g, four times a day.
+struct MedicationChartReviewTests {
+    enum Ward: String {
+        case general = "general ward"
+        case intensiveCare = "intensive care"
+
+        var isIntensiveCare: Bool { self == .intensiveCare }
+    }
+
+    enum Change: String {
+        case none = "no change"
+        case raisesTheDose = "raises the dose"
+        case lowersTheDose = "lowers the dose"
+        case stopsTheDrug = "stops the drug"
+
+        func applied(to order: MedicationOrder) -> MedicationOrder? {
+            switch self {
+            case .none: order
+            case .raisesTheDose: order.withDose(grams: order.doseGrams * 2)
+            case .lowersTheDose: order.withDose(grams: order.doseGrams / 2)
+            case .stopsTheDrug: nil
+            }
+        }
+    }
+
+    static let standingOrder = MedicationOrder(drug: "paracetamol", doseGrams: 1, timesPerDay: 4)
+
+    @TableTest("""
+        Scenario                       | Ward                           | Change          | Sign-offs?
+        Prescription unchanged         | {general ward, intensive care} | no change       | []
+        Dose raised on a general ward  | general ward                   | raises the dose | [secondNurse]
+        Dose raised in intensive care  | intensive care                 | raises the dose | [secondNurse, pharmacist]
+        Dose lowered                   | {general ward, intensive care} | lowers the dose | [secondNurse]
+        Drug stopped                   | {general ward, intensive care} | stops the drug  | [secondNurse]
+        """)
+    func asksForTheSignOffsAChangeNeeds(ward: Ward, change: Change, signOffs: [SignOff]) {
+        let review = ChartReview(onFile: Self.standingOrder, onScreen: change.applied(to: Self.standingOrder),
+                                 intensiveCare: ward.isIntensiveCare)
+        #expect(review.signOffs == signOffs)
+    }
+}
+```
+
+The `switch` and the comparison with a case are members of the test-local enums, which build the
+fixture. The test function has no branch, and no helper that takes the enum branches on it.
+The value sets show that the ward does not change three of the outcomes. Crossing the two columns
+finds every combination, so no row is missing.
+
 ### Include All Outputs of a Concern
 
 When an operation produces several observable outputs, include them all as expectation columns in one
@@ -61,13 +154,20 @@ behaviour.
 Separate tables are for separate **concerns**, never for separate outputs of the same concern.
 
 **Every expectation column must be exercised by the rows the table varies.** A column that is
-constant down every row, or that changes only as a side effect of another column, is not being
-tested. Two repairs, and which is right depends on the rule:
+constant down every row, or that changes only as a side effect of another column, is not decided
+by this table's axis. Two repairs, and which is right depends on the rule:
 
 - **Give it rows that vary it**, when the column does belong to this table's axis and the rows
   were missing.
 - **Move it to the table whose axis varies it**, and drop it here rather than keeping it "for
   completeness".
+
+**An outcome that is the same in every row is a claim that the varied input does not decide it —
+a state that every refused request leaves unchanged is the usual case.** State the claim so that a
+row can contradict it. Keep a row where the outcome differs: the strike test of *Model
+Rejection as an Expected Column* keeps the accepted case in the table, and that row also shows
+that the test can see a change. Or state it as one row, with a value set over the inputs that do
+not move the outcome (*Show That an Input Does Not Change the Outcome*).
 
 ```swift
 // Good — every output of one climate decision in one table
@@ -174,6 +274,11 @@ Two symptoms:
 - **Wiring is not a rule.** Reaching a rule through the public API rather than the unit under test
   does not make it a new rule. If the wiring genuinely needs showing, that is one row, not a
   second pass over the ladder.
+
+**Find the operation that decides the result before you table one that calls it.** Where a test
+reaches a rule through a caller, the table belongs to the deciding operation. Where that operation
+already has a table, add the cases it lacks to that table as rows, and do not write a second copy
+through the caller. Keep one test of the caller, which shows that it uses the decision.
 
 **Salvage its rows before you delete it — and then delete it.** One or two rows of an
 end-to-end table often reach a case no single-rule table does. Deleting the table takes those with it
@@ -553,7 +658,7 @@ to absorb the rule that produces it.
 **If the declaration says the value does not matter, declaring it is not enough.** *"Held empty
 throughout, and it makes no difference"* is not apparatus — it is a claim about the rule, and a claim
 no row can contradict is not stated in the table at all. Vary it instead, across the values it
-ignores; see *Show That an Input Does Not Change the Outcome*. Write a fixture into the
+ignores; see *Show That an Input Does Not Change the Outcome*. Write a fixture into
 the doc comment above the function only for what the rule genuinely reads and the rows cannot show.
 
 **Making a value a column does not force everything measured from it into the same form.** Once a
@@ -567,7 +672,7 @@ Both Sides of Every Boundary*, which owns the choice.
 
 **Keep a slot in the cell for every field the doc comment above the function makes a claim about.** A compact
 cell carries the fields the rule reads and drops the rest, and a dropped field is pinned exactly as it
-would be in a conversion helper, with nothing on any surface to say so. When the claim is that the
+would be in a conversion conformance or a member of the cell's own type, with nothing on any surface to say so. When the claim is that the
 outcome does not turn on that field, dropping it is what makes the claim uncontradictable — put the
 field back as a key or a column, or stop making the claim.
 
@@ -576,9 +681,9 @@ cell readable.** An object with twelve properties whose rule reads two belongs i
 two; a fixture supplies valid values for the rest. The rule above is the whole limit on that — what
 must be visible is what something claims about, not everything the object happens to hold.
 
-It is **not** declared when it sits in the test body, in a field, in a conversion helper, or in a
-comment — a comment reaches no published surface at all. The helper is the easiest hiding place
-because it looks like plumbing: one that builds every entry with the same zone has pinned zone for
+It is **not** declared when it sits in the test body, in a field, in a conversion conformance or a member of the cell's own type, or in a
+comment — a comment reaches no published surface at all. Conversion code is the easiest hiding place
+because it looks like plumbing: code that builds every entry with the same zone has pinned zone for
 the whole table, and no column says so.
 
 **What the assertion tolerates is part of the rule too.** A comparison that sorts either side before
@@ -594,7 +699,8 @@ artefact of the comparison. Two repairs, and the second is better where it fits:
   does.
 
 Numeric tolerance is not a criterion: a conventional epsilon on a decimal column is exempt. Nor is
-constructing the objects the columns name.
+constructing the objects the columns name: construction hides no criterion, and *Design Black-Box
+Tables* says where it goes.
 
 Crew size never varies, so a reader takes the rule to be about two-pilot crews. Make it a column:
 ```
@@ -648,9 +754,16 @@ silently lies.
 Appending the outcome to a condition is still naming the outcome. The name only needs to say
 *when*; the row's expectation values say *what*.
 
-Naming the rule or the situation is correct even when it makes the outcome inferable. The failure to
-avoid is a name echoing its own expectation cell, and a generic label that names no variation
-at all.
+Naming the rule or the situation is correct even when it makes the outcome inferable. A good
+name says where its row stands against the rule: a boundary, a tier, a reason, a
+situation. Read each name beside its row. There are three faults:
+
+- a word of the name is, or paraphrases, a value in an expectation cell of its row, also
+  when the word describes the state the row starts in;
+- the name is a generic label that names no variation at all;
+- the name only repeats the row's input cells.
+
+Repair a fault with a better name, never by removing the name.
 
 **A priority or decision table is where this goes wrong most often**, because such a table almost
 always publishes the winner as an expectation column. "Configured wins" beside a `Source?` of
@@ -761,6 +874,10 @@ Short year        | 30/07/26   | 2026-07-30
 
 Cell values are concrete, meaningful domain data — not abstract flags, codes, or placeholders. An
 expectation value is traceable to the input values in its own row.
+
+A situation or an action named in domain words — `intensive care`, `stops the drug` — is a concrete
+value, not an abstract label: it is the value of that input (*Choose the Input Columns by What Decides
+the Result*).
 
 **An expectation naming something that appears nowhere in the row is a value hardcoded in the
 test, not a value the table states.** The reader then cannot understand the table without reading the
@@ -899,9 +1016,9 @@ Model observable inputs and outputs. Avoid internal flags and setup-only columns
 of the public contract.
 
 Anything the test does beyond arranging, acting and asserting is a rule the table cannot show.
-Construction belongs in a conversion helper, the expected error in a column, defaulting and
+Construction belongs in a conversion conformance or a member of the cell's own type, the expected error in a column, defaulting and
 normalisation outside the body entirely. When you find yourself writing logic in the test, ask which
-column or helper it should have been.
+column or conversion it should have been.
 
 ```
 Scenario                | Humidity % | Temp (C) | Vent Position?
@@ -911,9 +1028,6 @@ Within target range     | 55         | 21       | closed
 
 Observable readings in, observable position out. A `sensorPollCount` or `controllerInitialised`
 column would be internal state, not the contract.
-
-In Swift, the conversion helper of this rule is a `TableValueDecodable` or `TableTextDecodable`
-conformance, or a member of the cell's own type (*Where Conversion Code Goes* in `SKILL.md`).
 
 ### Keep the Tables of One Concern Consistent
 
@@ -962,98 +1076,6 @@ so every column of that type reads the same notation, and a second notation for 
 
 ---
 
-## Choose the Input Columns by What Decides the Result
-
-**Before you write an input column, ask what the code reads to decide the result.** Each such input
-is a column. An input is one of three kinds:
-
-- **the situation** the row starts in — where a screen came from, the state of a record;
-- **the action** the user takes — adds an item, stops a drug, changes nothing;
-- **the data** that the rule judges.
-
-A column that only holds the data that builds the situation is not an input.
-
-**The sign of a wrong column: the scenario name states what decides the row, and no column does.**
-The columns hold two whole records, and the reader must compare them to find the difference that the
-name states. Make that difference the column. The scenario column stays: its name now says in a
-reader's words what the columns hold.
-
-**Data is the input only when the rule is about that data.** A rule about what a record contains
-takes the record. A rule about what the user did to the record takes the action.
-
-**Name a situation or an action in domain words.** The word is the concrete value of that input. It
-is not a placeholder. A test-local enum with `String` raw values reads the word, and builds the
-fixture from it.
-
-**An output is a projection of the actual result** — the property of the result that the rule
-decides, such as `review.signOffs`. Never compute the expectation from the inputs in the test. **An
-enum result is not split into projections**: compare the whole case, written as Swift spells it (see
-*Enums with Associated Values*).
-
-**Cross the input columns to find the missing rows.** List the values of each input column, and look
-at each combination. A combination with no row is a missing row, or a value set on a row that shows
-the input does not matter.
-
-Before — two whole prescriptions per row, and only the scenario name says what the nurse did:
-
-```
-Scenario                      | Ward           | Prescription On File   | Prescription On Screen | Sign-offs?
-Dose raised on the ward       | general ward   | [paracetamol: 1 g x 4] | [paracetamol: 2 g x 4] | [secondNurse]
-Dose raised in intensive care | intensive care | [paracetamol: 1 g x 4] | [paracetamol: 2 g x 4] | [secondNurse, pharmacist]
-Drug stopped                  | general ward   | [paracetamol: 1 g x 4] |                        | [secondNurse]
-```
-
-After — the situation and the action are the columns:
-
-```swift
-/// Fixture: the standing order is paracetamol 1 g, four times a day.
-struct MedicationChartReviewTests {
-    enum Ward: String {
-        case general = "general ward"
-        case intensiveCare = "intensive care"
-
-        var isIntensiveCare: Bool { self == .intensiveCare }
-    }
-
-    enum Change: String {
-        case none = "no change"
-        case raisesTheDose = "raises the dose"
-        case lowersTheDose = "lowers the dose"
-        case stopsTheDrug = "stops the drug"
-
-        func applied(to order: MedicationOrder) -> MedicationOrder? {
-            switch self {
-            case .none: order
-            case .raisesTheDose: order.withDose(grams: order.doseGrams * 2)
-            case .lowersTheDose: order.withDose(grams: order.doseGrams / 2)
-            case .stopsTheDrug: nil
-            }
-        }
-    }
-
-    static let standingOrder = MedicationOrder(drug: "paracetamol", doseGrams: 1, timesPerDay: 4)
-
-    @TableTest("""
-        Scenario                       | Ward                           | Change          | Sign-offs?
-        Prescription unchanged         | {general ward, intensive care} | no change       | []
-        Dose raised on a general ward  | general ward                   | raises the dose | [secondNurse]
-        Dose raised in intensive care  | intensive care                 | raises the dose | [secondNurse, pharmacist]
-        Dose lowered                   | {general ward, intensive care} | lowers the dose | [secondNurse]
-        Drug stopped                   | {general ward, intensive care} | stops the drug  | [secondNurse]
-        """)
-    func asksForTheSignOffsAChangeNeeds(ward: Ward, change: Change, signOffs: [SignOff]) {
-        let review = ChartReview(onFile: Self.standingOrder, onScreen: change.applied(to: Self.standingOrder),
-                                 intensiveCare: ward.isIntensiveCare)
-        #expect(review.signOffs == signOffs)
-    }
-}
-```
-
-The `switch` and the comparison with a case are members of the test-local enums, which build the
-fixture. The test function has no branch, and no helper that takes the enum branches on it.
-The value sets show that the ward does not change three of the outcomes. Crossing the two columns
-finds every combination, so no row is missing.
-
 ## Design Workflows
 
 ### Converting Existing Tests
@@ -1076,8 +1098,8 @@ finds every combination, so no row is missing.
 4. Write the table: the scenario column first, then the inputs, then the expectations with `?`.
 5. Give the function one parameter for each data column, in column order.
 6. Check that every row uses the same assertion.
-7. Remove the old tests that the table covers. Run the tests before and after: the number of cases
-   stays the same, or your answer explains the change.
+7. Remove the old tests that the table covers. Run the tests before and after: no case is lost.
+   The number of cases rises with the rows that crossing adds, and your answer explains each change.
 8. **From XCTest, finish the migration to Swift Testing.** Replace `XCTAssert…` with `#expect`, and
    `XCTestCase` subclasses with a struct. Remove `import XCTest` where nothing uses it.
 

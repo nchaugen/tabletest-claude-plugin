@@ -219,6 +219,49 @@ implementation: five concern tables suggest five functions.
 
 "Duty eligibility **and** rest credit" fails the "and" test — rest credit gets its own table.
 
+### Choose the Input Columns by What Decides the Result
+
+**Before you write an input column, ask what the rule reads to decide the result.** Each such input
+is a column. An input is one of three kinds:
+
+- **the situation** the row starts in — where a request came from, the state of a record;
+- **the action** the user takes — adds an item, stops a drug, changes nothing;
+- **the data** that the rule judges.
+
+A column that only holds the data that builds the situation is not an input.
+
+**The sign of a wrong column: the scenario name states what decides the row, and no column does.**
+The columns hold two whole records, and the reader must compare them to find the difference that the
+name states. Make that difference the column. The name stays: it now says in a
+reader's words what the columns hold.
+
+**Data is the input only when the rule is about that data.** A rule about what a record contains
+takes the record. A rule about what the user did to the record takes the action.
+
+**Name a situation or an action in domain words.** The word is the concrete value of that input. It
+is not a placeholder.
+
+Before — two whole prescriptions per row, and only the scenario name says what the nurse did:
+
+| Scenario                      | Ward           | Prescription On File | Prescription On Screen | Sign-offs?               |
+|-------------------------------|----------------|----------------------|------------------------|--------------------------|
+| Dose raised on the ward       | general ward   | paracetamol 1 g x 4  | paracetamol 2 g x 4    | second nurse             |
+| Dose raised in intensive care | intensive care | paracetamol 1 g x 4  | paracetamol 2 g x 4    | second nurse, pharmacist |
+| Drug stopped                  | general ward   | paracetamol 1 g x 4  |                        | second nurse             |
+
+After — the situation and the action are the columns. The standing order is paracetamol 1 g, four
+times a day:
+
+| Scenario                      | Ward                           | Change          | Sign-offs?               |
+|-------------------------------|--------------------------------|-----------------|--------------------------|
+| Prescription unchanged        | {general ward, intensive care} | no change       | none                     |
+| Dose raised on a general ward | general ward                   | raises the dose | second nurse             |
+| Dose raised in intensive care | intensive care                 | raises the dose | second nurse, pharmacist |
+| Dose lowered                  | {general ward, intensive care} | lowers the dose | second nurse             |
+| Drug stopped                  | {general ward, intensive care} | stops the drug  | second nurse             |
+
+The value sets show that the ward does not change three of the outcomes.
+
 ### Include All Outputs of a Concern
 
 When an operation produces several observable outputs, include them all as expectation columns in one
@@ -229,13 +272,20 @@ behaviour.
 Separate tables are for separate **concerns**, never for separate outputs of the same concern.
 
 **Every expectation column must be exercised by the rows the table varies.** A column that is
-constant down every row, or that changes only as a side effect of another column, is not being
-tested. Two repairs, and which is right depends on the rule:
+constant down every row, or that changes only as a side effect of another column, is not decided
+by this table's axis. Two repairs, and which is right depends on the rule:
 
 - **Give it rows that vary it**, when the column does belong to this table's axis and the rows
   were missing.
 - **Move it to the table whose axis varies it**, and drop it here rather than keeping it "for
   completeness".
+
+**An outcome that is the same in every row is a claim that the varied input does not decide it —
+a state that every refused request leaves unchanged is the usual case.** State the claim so that a
+row can contradict it. Keep a row where the outcome differs: the strike test of *Model
+Rejection as an Expected Column* keeps the accepted case in the table, and that row also shows
+that the test can see a change. Or state it as one row, with a value set over the inputs that do
+not move the outcome (*Show That an Input Does Not Change the Outcome*).
 
 | Scenario            | Humidity % | Temp (C) | Vent Position? | Heater? | Alert?            |
 |---------------------|------------|----------|----------------|---------|-------------------|
@@ -341,6 +391,11 @@ Two symptoms:
   does not make it a new rule. If the wiring genuinely needs showing, that is one row, not a
   second pass over the ladder.
 
+**Find the operation that decides the result before you table one that calls it.** Where a test
+reaches a rule through a caller, the table belongs to the deciding operation. Where that operation
+already has a table, add the cases it lacks to that table as rows, and do not write a second copy
+through the caller. Keep one test of the caller, which shows that it uses the decision.
+
 **Salvage its rows before you delete it — and then delete it.** One or two rows of an
 end-to-end table often reach a case no single-rule table does. Deleting the table takes those with it
 and nothing reports the loss, so list the obligations only its rows discharge and move each into
@@ -394,11 +449,11 @@ the gap is invisible.
 
 Table 1 — the classification (how do these duty hours divide?):
 
-| Scenario        | Duty Hours | Normal Hours? | Extended Hours? |
-|-----------------|------------|---------------|-----------------|
-| Below the limit | 8          | 8             | 0               |
-| At the limit    | 13         | 13            | 0               |
-| Past the limit  | 14         | 13            | 1               |
+| Scenario        | Duty Hours | Max Duty Hours (Policy) | Normal Hours? | Extended Hours? |
+|-----------------|------------|-------------------------|---------------|-----------------|
+| Below the limit | 8          | 13                      | 8             | 0               |
+| At the limit    | 13         | 13                      | 13            | 0               |
+| Past the limit  | 14         | 13                      | 13            | 1               |
 
 Table 2 — the arithmetic (extended hours earn rest credit at double rate):
 
@@ -712,7 +767,7 @@ to absorb the rule that produces it.
 **If the declaration says the value does not matter, declaring it is not enough.** *"Held empty
 throughout, and it makes no difference"* is not apparatus — it is a claim about the rule, and a claim
 no row can contradict is not stated in the table at all. Vary it instead, across the values it
-ignores; see *Show That an Input Does Not Change the Outcome*. Write a fixture into the
+ignores; see *Show That an Input Does Not Change the Outcome*. Write a fixture into
 the note beneath the table only for what the rule genuinely reads and the rows cannot show.
 
 **Making a value a column does not force everything measured from it into the same form.** Once a
@@ -736,8 +791,8 @@ two; a fixture supplies valid values for the rest. The rule above is the whole l
 must be visible is what something claims about, not everything the object happens to hold.
 
 It is **not** declared when it sits in the test body, in a field, in a conversion helper, or in a
-comment — a comment reaches no published surface at all. The helper is the easiest hiding place
-because it looks like plumbing: one that builds every entry with the same zone has pinned zone for
+comment — a comment reaches no published surface at all. Conversion code is the easiest hiding place
+because it looks like plumbing: code that builds every entry with the same zone has pinned zone for
 the whole table, and no column says so.
 
 **What the assertion tolerates is part of the rule too.** A comparison that sorts either side before
@@ -753,7 +808,8 @@ artefact of the comparison. Two repairs, and the second is better where it fits:
   does.
 
 Numeric tolerance is not a criterion: a conventional epsilon on a decimal column is exempt. Nor is
-constructing the objects the columns name.
+constructing the objects the columns name: construction hides no criterion, and *Design Black-Box
+Tables* says where it goes.
 
 Crew size never varies, so a reader takes the rule to be about two-pilot crews. Make it a column:
 
@@ -807,9 +863,16 @@ silently lies.
 Appending the outcome to a condition is still naming the outcome. The name only needs to say
 *when*; the row's expectation values say *what*.
 
-Naming the rule or the situation is correct even when it makes the outcome inferable. The failure to
-avoid is a name echoing its own expectation cell, and a generic label that names no variation
-at all.
+Naming the rule or the situation is correct even when it makes the outcome inferable. A good
+name says where its row stands against the rule: a boundary, a tier, a reason, a
+situation. Read each name beside its row. There are three faults:
+
+- a word of the name is, or paraphrases, a value in an expectation cell of its row, also
+  when the word describes the state the row starts in;
+- the name is a generic label that names no variation at all;
+- the name only repeats the row's input cells.
+
+Repair a fault with a better name, never by removing the name.
 
 **A priority or decision table is where this goes wrong most often**, because such a table almost
 always publishes the winner as an expectation column. "Configured wins" beside a `Source?` of
@@ -914,6 +977,10 @@ One rule — the whole table asks whether the registration is accepted:
 
 Cell values are concrete, meaningful domain data — not abstract flags, codes, or placeholders. An
 expectation value is traceable to the input values in its own row.
+
+A situation or an action named in domain words — `intensive care`, `stops the drug` — is a concrete
+value, not an abstract label: it is the value of that input (*Choose the Input Columns by What Decides
+the Result*).
 
 **An expectation naming something that appears nowhere in the row is a value hardcoded in the
 test, not a value the table states.** The reader then cannot understand the table without reading the
@@ -1047,7 +1114,7 @@ of the public contract.
 Anything the test does beyond arranging, acting and asserting is a rule the table cannot show.
 Construction belongs in a conversion helper, the expected error in a column, defaulting and
 normalisation outside the body entirely. When you find yourself writing logic in the test, ask which
-column or helper it should have been.
+column or conversion it should have been.
 
 | Scenario            | Humidity % | Temp (C) | Vent Position? |
 |---------------------|------------|----------|----------------|
@@ -1123,6 +1190,7 @@ Before handing off to implementation, verify the example table.
 <!-- BEGIN GENERATED table-design-checks — do not edit here; source is shared/table-design/ -->
 
 - [ ] **One rule per table**: every row and column serves this table's one axis; a behaviour you cannot name without "and" has been split, and a rule that is a conjunction of independent conditions has one table per condition rather than their cross-product — but inputs that are contributions to one combined answer stay in one table, with rows that show them combining
+- [ ] **Inputs that decide**: each input column is something the rule reads to decide the result — a situation, an action or judged data — and no scenario name states a deciding input that no column holds
 - [ ] **Complete outputs**: all observable outputs of the same rule sit in one table, and every expectation column there is exercised by the rows that table varies — one constant down all rows, or moving only as a side effect of another, belongs to a different rule's table
 - [ ] **Decomposed, not over-split**: no table mixes concerns (blank-throughout columns, qualified scenario names, two groups of expectation columns), no table carries both a value and the raw data another rule derives it from, and no set of same-fixture tables reports one expectation column that a family column would collapse
 - [ ] **Combining tables prove an interaction**: any table exercising several rules together shows behaviour the single-rule tables cannot (a precedence, an ordering), not the earlier rules re-run end to end
@@ -1133,7 +1201,7 @@ Before handing off to implementation, verify the example table.
 - [ ] **Stateful rows independent**: transition rows carry their own before-state and after-state; no row depends on another having run
 - [ ] **Held constants declared**: every value the outcome depends on that the table fixes for all rows is a column where it can be one — always so for a threshold or limit the rule turns on — and otherwise named in the title or description as held fixed; never left only in the test body, a field, a conversion helper, or a comment; a value already shown as a column needs nothing further on any surface
 - [ ] **Titles form an index**: read the titles as a sorted list — each states an action the code performs (not a label for a topic), one grammatical shape runs across them, and no three share an uninformative opener
-- [ ] **No scenario name restates its own row's answer**: read each scenario name beside the expectation cells of that row — none states or paraphrases one of them, and none is a generic label
+- [ ] **No scenario name restates its own row**: read each scenario name beside its row — no word of it is, or paraphrases, a value in an expectation cell of that row, none is a generic label, and none only repeats the input cells
 - [ ] **Expectation columns marked**: at least one column uses the `?` suffix (never a prefix), no input column does, and a compound result stays a native collection rather than a flattened string
 - [ ] **Rejection expressed as data**: rejected rows carry the error type or reason in an expectation column, never a hardcoded outcome in the body; accepted and rejected rows share a table only where striking the rejected rows would leave a table stating nothing, and no row branches the assertion
 - [ ] **Concrete values**: expectation values are literal domain values traceable to the input columns of their own row — not abstract codes, and not hidden behind named constants

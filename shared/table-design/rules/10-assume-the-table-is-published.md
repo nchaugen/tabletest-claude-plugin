@@ -34,7 +34,7 @@ to absorb the rule that produces it.
 **If the declaration says the value does not matter, declaring it is not enough.** *"Held empty
 throughout, and it makes no difference"* is not apparatus — it is a claim about the rule, and a claim
 no {{row}} can contradict is not stated in the table at all. Vary it instead, across the values it
-ignores; see *Show That an Input Does Not Change the Outcome*. Write a fixture into the
+ignores; see *Show That an Input Does Not Change the Outcome*. Write a fixture into
 {{description_surface}} only for what the rule genuinely reads and the {{rows}} cannot show.
 
 **Making a value a column does not force everything measured from it into the same form.** Once a
@@ -48,7 +48,7 @@ Both Sides of Every Boundary*, which owns the choice.
 
 **Keep a slot in the cell for every field {{description_surface}} makes a claim about.** A compact
 cell carries the fields the rule reads and drops the rest, and a dropped field is pinned exactly as it
-would be in a conversion helper, with nothing on any surface to say so. When the claim is that the
+would be in {{a_conversion_helper}}, with nothing on any surface to say so. When the claim is that the
 outcome does not turn on that field, dropping it is what makes the claim uncontradictable — put the
 field back as a key or a column, or stop making the claim.
 
@@ -57,9 +57,9 @@ cell readable.** An object with twelve properties whose rule reads two belongs i
 two; a fixture supplies valid values for the rest. The rule above is the whole limit on that — what
 must be visible is what something claims about, not everything the object happens to hold.
 
-It is **not** declared when it sits in the test body, in a field, in a conversion helper, or in a
-comment — a comment reaches no published surface at all. The helper is the easiest hiding place
-because it looks like plumbing: one that builds every entry with the same zone has pinned zone for
+It is **not** declared when it sits in the test body, in a field, in {{a_conversion_helper}}, or in a
+comment — a comment reaches no published surface at all. Conversion code is the easiest hiding place
+because it looks like plumbing: code that builds every entry with the same zone has pinned zone for
 the whole table, and no column says so.
 
 **What the assertion tolerates is part of the rule too.** A comparison that sorts either side before
@@ -75,8 +75,9 @@ artefact of the comparison. Two repairs, and the second is better where it fits:
   does.
 
 Numeric tolerance is not a criterion: a conventional epsilon on a decimal column is exempt. Nor is
-constructing the objects the columns name.
+constructing the objects the columns name: construction hides no criterion, and *Design Black-Box
+Tables* says where it goes.
 
 {{example}}
 
-**Check:** **Held constants declared**: every value the outcome depends on that the table fixes for all {{rows}} is a column where it can be one — always so for a threshold or limit the rule turns on — and otherwise named in the title or description as held fixed; never left only in the test body, a field, a conversion helper, or a comment; a value already shown as a column needs nothing further on any surface
+**Check:** **Held constants declared**: every value the outcome depends on that the table fixes for all {{rows}} is a column where it can be one — always so for a threshold or limit the rule turns on — and otherwise named in the title or description as held fixed; never left only in the test body, a field, {{a_conversion_helper}}, or a comment; a value already shown as a column needs nothing further on any surface

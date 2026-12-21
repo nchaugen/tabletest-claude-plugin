@@ -157,6 +157,52 @@ def test_fitness_to_fly(hours_since_rest, max_duty_hours, fit_to_fly):
     assert is_fit_to_fly(hours_since_rest, max_duty_hours) == fit_to_fly
 ```
 
+### Choose the Input Columns by What Decides the Result
+
+**Before you write an input column, ask what the rule reads to decide the result.** Each such input
+is a column. An input is one of three kinds:
+
+- **the situation** the case starts in — where a request came from, the state of a record;
+- **the action** the user takes — adds an item, stops a drug, changes nothing;
+- **the data** that the rule judges.
+
+A column that only holds the data that builds the situation is not an input.
+
+**The sign of a wrong column: the scenario id states what decides the case, and no column does.**
+The columns hold two whole records, and the reader must compare them to find the difference that the
+id states. Make that difference the column. The id stays: it now says in a
+reader's words what the columns hold.
+
+**Data is the input only when the rule is about that data.** A rule about what a record contains
+takes the record. A rule about what the user did to the record takes the action.
+
+**Name a situation or an action in domain words.** The word is the concrete value of that input. It
+is not a placeholder.
+
+```python
+# Before — two whole prescriptions per case, and only the id says what the nurse did.
+@pytest.mark.parametrize(("ward", "on_file", "on_screen", "sign_offs"), [
+    pytest.param("general ward", order(grams=1), order(grams=2), {"second nurse"}, id="dose raised on the ward"),
+    pytest.param("intensive care", order(grams=1), order(grams=2), {"second nurse", "pharmacist"}, id="dose raised in intensive care"),
+    pytest.param("general ward", order(grams=1), None, {"second nurse"}, id="drug stopped"),
+])
+
+# After — the situation and the action are the columns.
+# Fixture: the standing order is paracetamol 1 g, four times a day.
+@pytest.mark.parametrize(("ward", "change", "sign_offs"), [
+    pytest.param("general ward",   "no change",       set(),                        id="unchanged on a general ward"),
+    pytest.param("intensive care", "no change",       set(),                        id="unchanged in intensive care"),
+    pytest.param("general ward",   "raises the dose", {"second nurse"},               id="dose raised on a general ward"),
+    pytest.param("intensive care", "raises the dose", {"second nurse", "pharmacist"}, id="dose raised in intensive care"),
+    pytest.param("general ward",   "stops the drug",  {"second nurse"},               id="drug stopped"),
+])
+def test_sign_offs_a_change_needs(ward, change, sign_offs):
+    review = chart_review(STANDING_ORDER, CHANGES[change](STANDING_ORDER), ward)
+    assert review.sign_offs == sign_offs
+```
+
+`CHANGES` maps each word to the change it names, so the test body has no branch.
+
 ### Include All Outputs of a Concern
 
 When an operation produces several observable outputs, include them all as expectation columns in one
@@ -167,13 +213,20 @@ behaviour.
 Separate tables are for separate **concerns**, never for separate outputs of the same concern.
 
 **Every expectation column must be exercised by the cases the table varies.** A column that is
-constant down every case, or that changes only as a side effect of another column, is not being
-tested. Two repairs, and which is right depends on the rule:
+constant down every case, or that changes only as a side effect of another column, is not decided
+by this table's axis. Two repairs, and which is right depends on the rule:
 
 - **Give it cases that vary it**, when the column does belong to this table's axis and the cases
   were missing.
 - **Move it to the table whose axis varies it**, and drop it here rather than keeping it "for
   completeness".
+
+**An outcome that is the same in every case is a claim that the varied input does not decide it —
+a state that every refused request leaves unchanged is the usual case.** State the claim so that a
+case can contradict it. Keep a case where the outcome differs: the strike test of *Model
+Rejection as an Expected Column* keeps the accepted case in the table, and that case also shows
+that the test can see a change. Or state it as one case, with a value set over the inputs that do
+not move the outcome (*Show That an Input Does Not Change the Outcome*).
 
 ```swift
 @Test("Climate response by humidity and temperature", arguments: [
@@ -284,6 +337,11 @@ Two symptoms:
   does not make it a new rule. If the wiring genuinely needs showing, that is one case, not a
   second pass over the ladder.
 
+**Find the operation that decides the result before you table one that calls it.** Where a test
+reaches a rule through a caller, the table belongs to the deciding operation. Where that operation
+already has a table, add the cases it lacks to that table as cases, and do not write a second copy
+through the caller. Keep one test of the caller, which shows that it uses the decision.
+
 **Salvage its cases before you delete it — and then delete it.** One or two cases of an
 end-to-end table often reach a case no single-rule table does. Deleting the table takes those with it
 and nothing reports the loss, so list the obligations only its cases discharge and move each into
@@ -335,12 +393,12 @@ the gap is invisible.
 ```javascript
 // Test 1 — the classification
 test.each`
-  dutyHours | normalHours | extendedHours
-  ${8}      | ${8}        | ${0}
-  ${13}     | ${13}       | ${0}
-  ${14}     | ${13}       | ${1}
-`('$dutyHours duty hours divide into normal and extended', ({ dutyHours, normalHours, extendedHours }) => {
-  expect(splitDutyHours(dutyHours)).toEqual({ normalHours, extendedHours });
+  dutyHours | maxDutyHours | normalHours | extendedHours
+  ${8}      | ${13}        | ${8}        | ${0}
+  ${13}     | ${13}        | ${13}       | ${0}
+  ${14}     | ${13}        | ${13}       | ${1}
+`('$dutyHours duty hours divide at a limit of $maxDutyHours', ({ dutyHours, maxDutyHours, normalHours, extendedHours }) => {
+  expect(splitDutyHours(dutyHours, maxDutyHours)).toEqual({ normalHours, extendedHours });
 });
 
 // Test 2 — the arithmetic, taking the classification as input
@@ -671,7 +729,7 @@ to absorb the rule that produces it.
 **If the declaration says the value does not matter, declaring it is not enough.** *"Held empty
 throughout, and it makes no difference"* is not apparatus — it is a claim about the rule, and a claim
 no case can contradict is not stated in the table at all. Vary it instead, across the values it
-ignores; see *Show That an Input Does Not Change the Outcome*. Write a fixture into the
+ignores; see *Show That an Input Does Not Change the Outcome*. Write a fixture into
 the test's docstring or leading comment only for what the rule genuinely reads and the cases cannot show.
 
 **Making a value a column does not force everything measured from it into the same form.** Once a
@@ -695,8 +753,8 @@ two; a fixture supplies valid values for the rest. The rule above is the whole l
 must be visible is what something claims about, not everything the object happens to hold.
 
 It is **not** declared when it sits in the test body, in a field, in a conversion helper, or in a
-comment — a comment reaches no published surface at all. The helper is the easiest hiding place
-because it looks like plumbing: one that builds every entry with the same zone has pinned zone for
+comment — a comment reaches no published surface at all. Conversion code is the easiest hiding place
+because it looks like plumbing: code that builds every entry with the same zone has pinned zone for
 the whole table, and no column says so.
 
 **What the assertion tolerates is part of the rule too.** A comparison that sorts either side before
@@ -712,7 +770,8 @@ artefact of the comparison. Two repairs, and the second is better where it fits:
   does.
 
 Numeric tolerance is not a criterion: a conventional epsilon on a decimal column is exempt. Nor is
-constructing the objects the columns name.
+constructing the objects the columns name: construction hides no criterion, and *Design Black-Box
+Tables* says where it goes.
 
 ```swift
 // Crew size was held at 2 in every case, so the test silently claimed a two-pilot rule.
@@ -769,9 +828,16 @@ silently lies.
 Appending the outcome to a condition is still naming the outcome. The id only needs to say
 *when*; the case's expectation values say *what*.
 
-Naming the rule or the situation is correct even when it makes the outcome inferable. The failure to
-avoid is a id echoing its own expectation cell, and a generic label that names no variation
-at all.
+Naming the rule or the situation is correct even when it makes the outcome inferable. A good
+id says where its case stands against the rule: a boundary, a tier, a reason, a
+situation. Read each id beside its case. There are three faults:
+
+- a word of the id is, or paraphrases, a value in an expectation cell of its case, also
+  when the word describes the state the case starts in;
+- the id is a generic label that names no variation at all;
+- the id only repeats the case's input cells.
+
+Repair a fault with a better id, never by removing the id.
 
 **A priority or decision table is where this goes wrong most often**, because such a table almost
 always publishes the winner as an expectation column. "Configured wins" beside a `Source?` of
@@ -875,6 +941,10 @@ outcome among several, split instead — two concerns, two tests.
 
 Cell values are concrete, meaningful domain data — not abstract flags, codes, or placeholders. An
 expectation value is traceable to the input values in its own case.
+
+A situation or an action named in domain words — `intensive care`, `stops the drug` — is a concrete
+value, not an abstract label: it is the value of that input (*Choose the Input Columns by What Decides
+the Result*).
 
 **An expectation naming something that appears nowhere in the case is a value hardcoded in the
 test, not a value the table states.** The reader then cannot understand the table without reading the
@@ -1017,7 +1087,7 @@ of the public contract.
 Anything the test does beyond arranging, acting and asserting is a rule the table cannot show.
 Construction belongs in a conversion helper, the expected error in a column, defaulting and
 normalisation outside the body entirely. When you find yourself writing logic in the test, ask which
-column or helper it should have been.
+column or conversion it should have been.
 
 ```javascript
 test.each`
@@ -1155,6 +1225,7 @@ When tests come before the implementation:
 <!-- BEGIN GENERATED table-design-checks — do not edit here; source is shared/table-design/ -->
 
 - [ ] **One rule per table**: every case and column serves this table's one axis; a behaviour you cannot name without "and" has been split, and a rule that is a conjunction of independent conditions has one table per condition rather than their cross-product — but inputs that are contributions to one combined answer stay in one table, with cases that show them combining
+- [ ] **Inputs that decide**: each input column is something the rule reads to decide the result — a situation, an action or judged data — and no scenario id states a deciding input that no column holds
 - [ ] **Complete outputs**: all observable outputs of the same rule sit in one table, and every expectation column there is exercised by the cases that table varies — one constant down all cases, or moving only as a side effect of another, belongs to a different rule's table
 - [ ] **Decomposed, not over-split**: no table mixes concerns (blank-throughout columns, qualified scenario ids, two groups of expectation columns), no table carries both a value and the raw data another rule derives it from, and no set of same-fixture tables reports one expectation column that a family column would collapse
 - [ ] **Combining tables prove an interaction**: any table exercising several rules together shows behaviour the single-rule tables cannot (a precedence, an ordering), not the earlier rules re-run end to end
@@ -1165,7 +1236,7 @@ When tests come before the implementation:
 - [ ] **Stateful cases independent**: transition cases carry their own before-state and after-state; no case depends on another having run
 - [ ] **Held constants declared**: every value the outcome depends on that the table fixes for all cases is a column where it can be one — always so for a threshold or limit the rule turns on — and otherwise named in the title or description as held fixed; never left only in the test body, a field, a conversion helper, or a comment; a value already shown as a column needs nothing further on any surface
 - [ ] **Titles form an index**: read the titles as a sorted list — each states an action the code performs (not a label for a topic), one grammatical shape runs across them, and no three share an uninformative opener
-- [ ] **No scenario id restates its own case's answer**: read each scenario id beside the expectation cells of that case — none states or paraphrases one of them, and none is a generic label
+- [ ] **No scenario id restates its own case**: read each scenario id beside its case — no word of it is, or paraphrases, a value in an expectation cell of that case, none is a generic label, and none only repeats the input cells
 - [ ] **Expectation columns marked**: at least one column uses the `?` suffix (never a prefix), no input column does, and a compound result stays a native collection rather than a flattened string
 - [ ] **Rejection expressed as data**: rejected cases carry the error type or reason in an expectation column, never a hardcoded outcome in the body; accepted and rejected cases share a table only where striking the rejected cases would leave a table stating nothing, and no case branches the assertion
 - [ ] **Concrete values**: expectation values are literal domain values traceable to the input columns of their own case — not abstract codes, and not hidden behind named constants

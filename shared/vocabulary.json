@@ -14,7 +14,8 @@
     "empty_value_notation": "`''` for a string, `[]` `{}` `[:]` for a collection",
     "title_surface": "`@DisplayName`, or the method name when there is none",
     "description_surface": "`@Description`",
-    "unused_cell": "blank throughout"
+    "unused_cell": "blank throughout",
+    "a_conversion_helper": "a `@TypeConverter` method"
   },
   "spec-by-example": {
     "names": "scenario names",
@@ -30,7 +31,8 @@
     "empty_value_notation": "`''` for a string, `[]` `{}` `[:]` for a collection",
     "title_surface": "the table's heading",
     "description_surface": "the note beneath the table",
-    "unused_cell": "blank throughout"
+    "unused_cell": "blank throughout",
+    "a_conversion_helper": "a conversion helper"
   },
   "table-driven-testing": {
     "names": "scenario ids",
@@ -46,7 +48,8 @@
     "empty_value_notation": "the language's own empty literal — `''`, `[]`, `{}`",
     "title_surface": "the test function name, or the display name the framework shows",
     "description_surface": "the test's docstring or leading comment",
-    "unused_cell": "at a placeholder value throughout"
+    "unused_cell": "at a placeholder value throughout",
+    "a_conversion_helper": "a conversion helper"
   },
   "tabletest-swift": {
     "names": "scenario names",
@@ -62,6 +65,7 @@
     "empty_value_notation": "`''` for a string, `[]` `{}` `[:]` for a collection",
     "title_surface": "the `@TableTest` title, or the function name when there is none",
     "description_surface": "the doc comment above the function",
-    "unused_cell": "blank throughout"
+    "unused_cell": "blank throughout",
+    "a_conversion_helper": "a conversion conformance or a member of the cell's own type"
   }
 }
