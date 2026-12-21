@@ -1,0 +1,71 @@
+{
+  "skill_name": "table-driven-testing",
+  "iteration": 16,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "c94ed51ca7e917de68aec5d7ed6ae6cc81d53ac9",
+  "skill_digest": "25cb2f159478bbc9",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-21T07:41:47.683Z",
+  "evals": [
+    {
+      "id": "eval-31-travel-insurance-py",
+      "name": "travel insurance py",
+      "skill": "table-driven-testing",
+      "fingerprint": "3f65eabf8ef6",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 9,
+        "assertions_total": 13,
+        "pass_rate": 0.6923076923076923,
+        "failed_assertions": [
+          "threshold-as-column",
+          "concerns-decomposed",
+          "no-duplicate-rows-within-a-table",
+          "separates-age-duration-destination"
+        ],
+        "total_tokens": 213253,
+        "duration_ms": 26385,
+        "cost_usd": 0.20699389999999998,
+        "grading_usage": {
+          "input_tokens": 5074,
+          "output_tokens": 1859,
+          "total_tokens": 6933,
+          "calls": 1,
+          "cost_usd": 0.028738,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 9,
+    "assertions_total": 13,
+    "pass_rate": 0.6923076923076923,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 213253,
+    "total_duration_ms": 26385,
+    "total_cost_usd": 0.20699389999999998,
+    "grading": {
+      "input_tokens": 5074,
+      "output_tokens": 1859,
+      "total_tokens": 6933,
+      "calls": 1,
+      "cost_usd": 0.028738,
+      "evals_measured": 1,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}
