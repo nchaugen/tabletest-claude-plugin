@@ -3053,6 +3053,26 @@ function exclusionsMarkdown(notComparable, comparableEvals, totalEvals) {
   return md;
 }
 
+const NOT_READ = "Moves on its own; not read.";
+
+/**
+ * What a moved slot's own record says to do with it (AGENTS.md, Analysing a variant outcome). A slot
+ * that has gone both ways, or that has one prior draw, is not read. A slot with a stable prior is
+ * read when it is a target or a sentinel, and drawn once more when it is not. Only the reader knows
+ * which, so that cause stays open.
+ */
+function readingOf(prior) {
+  if (!prior || prior.length === 0) return { priorLine: null, cause: "" };
+  const pattern = prior.join("");
+  const movesOnItsOwn = prior.length === 1 || (pattern.includes("P") && pattern.includes("F"));
+  return movesOnItsOwn
+    ? { priorLine: `Prior: ${pattern}`, cause: NOT_READ }
+    : {
+        priorLine: `Prior: ${pattern} — stable. Read it if it is a target or a sentinel; otherwise draw the eval once more.`,
+        cause: "",
+      };
+}
+
 /**
  * The artefact-review form for a run: one entry per moved assertion, naming the files that
  * can explain it and leaving the cause blank. A score delta is not an attribution — the
@@ -3065,7 +3085,7 @@ function exclusionsMarkdown(notComparable, comparableEvals, totalEvals) {
  * `evidenceFor` looks up the grader's own words for an assertion; it is injected so this
  * stays a pure function of the two benchmarks.
  */
-function analysisTodoMarkdown(comparison, context, evidenceFor = () => null) {
+function analysisTodoMarkdown(comparison, context, evidenceFor = () => null, priorFor = () => null) {
   const { moved, notComparable, comparableEvals, totalEvals } = comparison;
   const { iteration, label, baselineLabel, regime, baselineRegime, warning, hasBaseline } = context;
 
@@ -3103,13 +3123,20 @@ function analysisTodoMarkdown(comparison, context, evidenceFor = () => null) {
     md += `to attribute.\n`;
     return md;
   }
-  md += `**${moved.length} assertion verdict${moved.length === 1 ? "" : "s"} moved.**\n\n`;
+  const readings = new Map(moved.map((m) => [m, readingOf(priorFor(m))]));
+  const notRead = moved.filter((m) => readings.get(m).cause === NOT_READ).length;
+  const stable = moved.filter((m) => readings.get(m).priorLine && readings.get(m).cause === "").length;
+  const split = notRead + stable === 0
+    ? ""
+    : ` ${stable} ${stable === 1 ? "has" : "have"} a stable prior; ${notRead} ${notRead === 1 ? "moves" : "move"} on its own and ${notRead === 1 ? "is" : "are"} not read.`;
+  md += `**${moved.length} assertion verdict${moved.length === 1 ? "" : "s"} moved.${split}**\n\n`;
   md += `These are deltas, not attributions. Before explaining any of them, read the generated\n`;
   md += `output for that eval and its narration — a grader justification can name the right\n`;
   md += `assertion and still name the wrong cause, and graders do misfire outright. Fill in the\n`;
   md += `cause line from the artefact, not from the justification.\n\n`;
   md += `Do not start the next iteration until every line below has a cause. A slot whose prior\n`;
-  md += `holds both P and F gets "Moves on its own; not read." (AGENTS.md, Analysing a variant outcome).\n`;
+  md += `holds both P and F, or one draw, has its cause filled in: "${NOT_READ}"\n`;
+  md += `(AGENTS.md, Analysing a variant outcome).\n`;
   for (const m of moved) {
     md += `\n## ${m.direction === "lost" ? "LOST" : "WON"} \`${m.assertion}\` — ${m.eval}\n\n`;
     const evidence = evidenceFor(m);
@@ -3117,7 +3144,9 @@ function analysisTodoMarkdown(comparison, context, evidenceFor = () => null) {
     md += `- Output: \`${m.eval}/outputs/\`\n`;
     md += `- Narration: \`${m.eval}/narration.md\`\n`;
     md += `- Raw transcript: \`${m.eval}/conversation.jsonl\` (gitignored, trimmed each cycle — mine it now)\n`;
-    md += `- Cause (from artefact): \n`;
+    const { priorLine, cause } = readings.get(m);
+    if (priorLine) md += `- ${priorLine}\n`;
+    md += `- Cause (from artefact): ${cause}\n`;
   }
   return md;
 }

@@ -1238,6 +1238,45 @@ describe("analysisTodoMarkdown", () => {
     assert.match(md, /Cause \(from artefact\): *$/m);
   });
 
+  const lostSlot = over(1, [{ eval: "eval-18-y", assertion: "a", direction: "lost" }]);
+
+  test("fills the cause of a slot that has gone both ways before, so nobody reads it", () => {
+    const md = analysisTodoMarkdown(lostSlot, context, () => null, () => ["P", "F", "P"]);
+    assert.match(md, /Prior: PFP/);
+    assert.match(md, /Cause \(from artefact\): Moves on its own; not read\.$/m);
+  });
+
+  test("fills the cause of a slot with one prior draw", () => {
+    const md = analysisTodoMarkdown(lostSlot, context, () => null, () => ["P"]);
+    assert.match(md, /Prior: P\b/);
+    assert.match(md, /Cause \(from artefact\): Moves on its own; not read\.$/m);
+  });
+
+  test("leaves the cause of a slot with a stable prior open, and says when to read it", () => {
+    const md = analysisTodoMarkdown(lostSlot, context, () => null, () => ["P", "P", "P"]);
+    assert.match(md, /Prior: PPP — stable\. Read it if it is a target or a sentinel; otherwise draw the eval once more\./);
+    assert.match(md, /Cause \(from artefact\): *$/m);
+  });
+
+  test("leaves the cause open when the prior of a slot is unknown", () => {
+    const md = analysisTodoMarkdown(lostSlot, context, () => null, () => null);
+    assert.doesNotMatch(md, /Prior:/);
+    assert.match(md, /Cause \(from artefact\): *$/m);
+  });
+
+  test("counts the slots that are left to read", () => {
+    const md = analysisTodoMarkdown(
+      over(1, [
+        { eval: "eval-18-y", assertion: "a", direction: "lost" },
+        { eval: "eval-18-y", assertion: "b", direction: "won" },
+      ]),
+      context,
+      () => null,
+      ({ assertion }) => (assertion === "a" ? ["P", "P"] : ["P", "F"])
+    );
+    assert.match(md, /\*\*2 assertion verdicts moved\. 1 has a stable prior; 1 moves on its own and is not read\.\*\*/);
+  });
+
   test("quotes the grader's own words when they are available, as a claim to check", () => {
     const md = analysisTodoMarkdown(
       over(1, [{ eval: "eval-18-y", assertion: "a", direction: "lost" }]),
