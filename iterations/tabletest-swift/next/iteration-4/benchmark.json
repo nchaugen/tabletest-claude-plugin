@@ -1,0 +1,95 @@
+{
+  "skill_name": "tabletest-swift (next)",
+  "iteration": 4,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "c10221e9b136d285726d53489c39b5510d7efda3",
+  "skill_digest": "68fe028f8895fc3a",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-20T22:42:35.359Z",
+  "evals": [
+    {
+      "id": "eval-37-ev-charging-arguments",
+      "name": "ev charging arguments",
+      "skill": "tabletest-swift",
+      "fingerprint": "8eda0b34d0d6",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 10,
+        "assertions_total": 10,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 169991,
+        "duration_ms": 25949,
+        "cost_usd": 0.23600110000000002,
+        "grading_usage": {
+          "input_tokens": 3046,
+          "output_tokens": 306,
+          "total_tokens": 3352,
+          "calls": 1,
+          "cost_usd": 0.009152,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-39-playlist-screen-columns",
+      "name": "playlist screen columns",
+      "skill": "tabletest-swift",
+      "fingerprint": "c415d5e2bd54",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 11,
+        "assertions_total": 12,
+        "pass_rate": 0.9166666666666666,
+        "failed_assertions": [
+          "irrelevant-input-is-a-value-set"
+        ],
+        "total_tokens": 310831,
+        "duration_ms": 64003,
+        "cost_usd": 0.3253996,
+        "grading_usage": {
+          "input_tokens": 5782,
+          "output_tokens": 1467,
+          "total_tokens": 7249,
+          "calls": 1,
+          "cost_usd": 0.026234,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 21,
+    "assertions_total": 22,
+    "pass_rate": 0.9545454545454546,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 480822,
+    "total_duration_ms": 89952,
+    "total_cost_usd": 0.5614007000000001,
+    "grading": {
+      "input_tokens": 8828,
+      "output_tokens": 1773,
+      "total_tokens": 10601,
+      "calls": 2,
+      "cost_usd": 0.035386,
+      "evals_measured": 2,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}

@@ -1,0 +1,66 @@
+{
+  "skill_name": "tabletest-swift (next)",
+  "iteration": 5,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "c10221e9b136d285726d53489c39b5510d7efda3",
+  "skill_digest": "68fe028f8895fc3a",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-20T22:43:57.682Z",
+  "evals": [
+    {
+      "id": "eval-39-playlist-screen-columns",
+      "name": "playlist screen columns",
+      "skill": "tabletest-swift",
+      "fingerprint": "c415d5e2bd54",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 12,
+        "assertions_total": 12,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 304202,
+        "duration_ms": 57005,
+        "cost_usd": 0.3068804,
+        "grading_usage": {
+          "input_tokens": 6004,
+          "output_tokens": 420,
+          "total_tokens": 6424,
+          "calls": 1,
+          "cost_usd": 0.016208,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 12,
+    "assertions_total": 12,
+    "pass_rate": 1,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 304202,
+    "total_duration_ms": 57005,
+    "total_cost_usd": 0.3068804,
+    "grading": {
+      "input_tokens": 6004,
+      "output_tokens": 420,
+      "total_tokens": 6424,
+      "calls": 1,
+      "cost_usd": 0.016208,
+      "evals_measured": 1,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}
