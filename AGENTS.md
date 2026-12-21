@@ -339,8 +339,10 @@ edits apply immediately; `skills/` changes only after committing.
 ### Analysing a variant outcome
 
 **Gate: do not start the next iteration until every entry in the run's `analysis-todo.md` has a
-cause line.** The cause is one of two kinds, and the slot's base rate decides which
-(`node scripts/compare-official.js --skill <skill> [--variant <name>] --iteration N` prints it):
+cause line.** The cause is one of two kinds, and the slot's base rate decides which. The to-do
+prints each slot's prior and fills in the first kind itself; its opening line counts what is left
+to read. (`node scripts/compare-official.js --skill <skill> [--variant <name>] --iteration N` gives
+the same priors against the merged official baseline, which an official run's to-do does not use.)
 
 | The moved slot | Cause line |
 |---|---|

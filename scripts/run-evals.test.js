@@ -70,6 +70,7 @@ const {
   comparisonAgainst,
   movedAssertions,
   analysisTodoMarkdown,
+  slotPriorLookup,
   narrationMarkdown,
   instrumentId,
   ledgerRunLabel,
@@ -1213,6 +1214,29 @@ describe("comparisonAgainst", () => {
   });
 });
 
+describe("slotPriorLookup", () => {
+  const benchmark = { evals: [{ id: "eval-18-y", fingerprint: "abc" }] };
+  const stored = (...args) => args;
+
+  test("asks for the stored draws of the eval's own definition, without the run itself", () => {
+    const priorFor = slotPriorLookup(benchmark, { skill: "tabletest", iteration: 94 }, stored);
+    assert.deepEqual(
+      priorFor({ eval: "eval-18-y", assertion: "a" }),
+      ["tabletest", "eval-18-y", "abc", "a", 94]
+    );
+  });
+
+  test("keeps every official draw as the prior of a variant run", () => {
+    const priorFor = slotPriorLookup(benchmark, { skill: "tabletest", iteration: 6, variant: "next" }, stored);
+    assert.equal(priorFor({ eval: "eval-18-y", assertion: "a" })[4], null);
+  });
+
+  test("gives no prior for an eval the run does not hold", () => {
+    const priorFor = slotPriorLookup(benchmark, { skill: "tabletest", iteration: 94 }, stored);
+    assert.equal(priorFor({ eval: "eval-99-z", assertion: "a" }), null);
+  });
+});
+
 describe("analysisTodoMarkdown", () => {
   const context = {
     iteration: 6,
@@ -1275,6 +1299,19 @@ describe("analysisTodoMarkdown", () => {
       ({ assertion }) => (assertion === "a" ? ["P", "P"] : ["P", "F"])
     );
     assert.match(md, /\*\*2 assertion verdicts moved\. 1 has a stable prior; 1 moves on its own and is not read\.\*\*/);
+  });
+
+  test("counts several noisy slots in the plural", () => {
+    const md = analysisTodoMarkdown(
+      over(1, [
+        { eval: "eval-18-y", assertion: "a", direction: "lost" },
+        { eval: "eval-18-y", assertion: "b", direction: "won" },
+      ]),
+      context,
+      () => null,
+      () => ["P", "F"]
+    );
+    assert.match(md, /0 have a stable prior; 2 move on their own and are not read\./);
   });
 
   test("quotes the grader's own words when they are available, as a claim to check", () => {

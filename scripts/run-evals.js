@@ -7,6 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const { checkers } = require("./assertions");
 const { relationChecker, hasRelationChecker } = require("./relation-checkers.js");
+const { priorVerdicts } = require("./slot-history.js");
 
 function findFiles(dir, pattern) {
   const results = [];
@@ -3128,7 +3129,7 @@ function analysisTodoMarkdown(comparison, context, evidenceFor = () => null, pri
   const stable = moved.filter((m) => readings.get(m).priorLine && readings.get(m).cause === "").length;
   const split = notRead + stable === 0
     ? ""
-    : ` ${stable} ${stable === 1 ? "has" : "have"} a stable prior; ${notRead} ${notRead === 1 ? "moves" : "move"} on its own and ${notRead === 1 ? "is" : "are"} not read.`;
+    : ` ${stable} ${stable === 1 ? "has" : "have"} a stable prior; ${notRead} ${notRead === 1 ? "moves on its own and is" : "move on their own and are"} not read.`;
   md += `**${moved.length} assertion verdict${moved.length === 1 ? "" : "s"} moved.${split}**\n\n`;
   md += `These are deltas, not attributions. Before explaining any of them, read the generated\n`;
   md += `output for that eval and its narration — a grader justification can name the right\n`;
@@ -3327,6 +3328,18 @@ function graderEvidenceLookup(iterationDir, gradingSuffix) {
   };
 }
 
+/**
+ * A lookup from a moved slot to its stored verdicts, oldest first. The draws are those of the same
+ * eval definition; an official run leaves its own iteration out, and a variant run keeps them all.
+ */
+function slotPriorLookup(benchmark, args, verdictsOf = priorVerdicts) {
+  const officialIteration = args.variant ? null : args.iteration;
+  return ({ eval: evalId, assertion }) => {
+    const entry = (benchmark.evals || []).find((candidate) => candidate.id === evalId);
+    return entry ? verdictsOf(args.skill, evalId, entry.fingerprint, assertion, officialIteration) : null;
+  };
+}
+
 function writeAnalysisTodo(benchmark, analysisBaseline, iterationDir, args) {
   const comparison = comparisonAgainst(benchmark, analysisBaseline.benchmark);
   const label = args.variant ? `${args.skill} variant=${args.variant}` : args.skill;
@@ -3341,7 +3354,8 @@ function writeAnalysisTodo(benchmark, analysisBaseline, iterationDir, args) {
       baselineRegime: analysisBaseline.benchmark ? regimeOf(analysisBaseline.benchmark) : null,
       warning: analysisBaseline.warning,
     },
-    graderEvidenceLookup(iterationDir, args.gradingSuffix)
+    graderEvidenceLookup(iterationDir, args.gradingSuffix),
+    slotPriorLookup(benchmark, args)
   );
   const suffix = args.gradingSuffix ? `-${args.gradingSuffix}` : "";
   const todoPath = path.join(iterationDir, `analysis-todo${suffix}.md`);
@@ -3750,6 +3764,7 @@ module.exports = {
   appendToLedger,
   loadOfficialBenchmark,
   analysisTodoMarkdown,
+  slotPriorLookup,
   narrationMarkdown,
   // grading pipeline
   parseLlmGrading,
