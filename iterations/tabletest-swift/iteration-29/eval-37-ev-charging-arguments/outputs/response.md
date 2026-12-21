@@ -1,0 +1,7 @@
+I converted two of the three tests in `Tests/ChargingTests/ChargingFeeTests.swift` to `@TableTest`. `swift test` passes with 14 cases (8 + 3 + 3), the same as before.
+
+- **`chargesEachStartedQuarter`** is now a table with the same 8 rows. The columns are `Scenario | Charger | Minutes | Fee (euros)?`, and each row has its own scenario name. The names say where the row sits against the rule, for example "Last free minute" and "Second quarter begins". I avoided names that repeat the fee.
+- **`chargesTheSessionMaximumForAnUnreadMeter`** is now a table with 3 rows. The old `zip(...)` pairs became rows. They are named "Low tier", "Mid tier" and "High tier", because naming them by charger would only repeat the input cell.
+- **`isFreeForFiveMinutes`** is unchanged. It still uses `@Test(arguments: Charger.allCases)`, so a charger added to the app gets checked without any edit to the test. A table that lists the chargers by hand would lose that. I added a comment saying so.
+
+I didn't add rows or columns. The free minutes, the quarter rates and the session maximums are not columns; the fee table shows them only through its rows. Making them columns would be a design change beyond converting, so I left it.
