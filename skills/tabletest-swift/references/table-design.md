@@ -1128,6 +1128,11 @@ in place of tests.
    - **A person reads it**: it is wording, and a reader reviews it. Where X renders the result of a
      decision, the table tests the decision. It calls the function that returns the key, such as
      an enum case, and the key is one cell (see *Enums with Associated Values* in `SKILL.md`).
+   - **A short label that names one case may be the cell**, where people who do not read Swift
+     read the report (see *Where Conversion Code Goes* in `SKILL.md`). The label is one fixed text
+     for each case, with no data in it: `status.title` gives `Ready to serve`. Compare the app's
+     own text with the cell as a `String`. A sentence, or a text with a number or a date in it, is
+     never such a label: it is wording, and the table tests its key and its data.
    - **Where no function returns the key, the seam is missing** (see *Separate Rules from
      Arithmetic*). Where X keeps its results and the prompt does not forbid a change, add the key:
      a type for it and a function that decides it, which X then calls. Say in your answer what you

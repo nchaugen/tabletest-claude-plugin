@@ -64,7 +64,9 @@ project tell the user the steps.**
 
 **Keep a plain `@Test`** when:
 
-- The test has one case, and no table near it has the same shape.
+- The test has one case, no table near it has the same shape, and it checks wiring, not a rule.
+  **A rule that a reader of the report needs is a table, also with one or two rows.** An exported
+  report shows the tables only, so a rule in a plain `@Test` is missing from it.
 - **The arguments come from the app**, such as `@Test(arguments: Grade.allCases)`. A case added in
   the app is then tested with no change in the test. A table that lists the cases by hand loses
   that. Keep the `@Test(arguments:)`, and say why in a comment or in your answer.
@@ -182,6 +184,9 @@ func hasRoomBelowCapacity(binCapacity: Int, items: Int, roomLeft: Bool) {
 you convert tests, no case is lost. A row that crossing the input columns adds is a new case, and
 the number of cases rises. Your answer explains each change of the number.
 
+A reporting build (`TABLETEST_REPORTING`) adds one test, "TableTest manifest", to each table. Compare
+the counts of two runs of the same kind, or subtract one test for each table.
+
 ### Comments and Formatting
 
 A line that starts with `//` is a comment, and a blank line is skipped.
@@ -243,6 +248,25 @@ target: a conformance is shorter than `init(from:)`, and a bad cell is reported 
 turns into the app's enum, a test-local copy of the app's enum, or a conformance that lists the
 cases by hand — each is step 1 not taken. Conversion code in the test body is worse: the body must
 only arrange, act and assert.
+
+**One exception: the app's own word in the cell, for a report that people who do not read Swift
+read.** The sign is a reporting build in the project (`TABLETEST_REPORTING`) or the user's own word.
+Step 1 puts code spellings in such a report (`mediumDark`). Where the app already has the word for
+the value, a `TableTextDecodable` conformance in the test target may find the value through the
+app:
+
+```swift
+extension Roast: TableTextDecodable {
+    public init?(tableText: String) {
+        guard let roast = Roast.allCases.first(where: { $0.label == tableText }) else { return nil }
+        self = roast
+    }
+}
+```
+
+The conformance lists no case by hand, so a case added in the app needs no change in the test. A
+cell type of the test target can check its text in the same way: it accepts `2026 – 2028` only when
+the app's formatter gives that text for the value, so a cell that drifts from the app fails.
 
 **Code that reads a cell lives with the type of the cell.** A branch on a cell's value, a loop over
 its elements, a default for it, or a reshape of it into the form an app API takes is in a conversion
@@ -401,9 +425,11 @@ private func errorThrown<E: Error>(as type: E.Type, by action: () throws -> Void
 }
 ```
 
-**When the rejection is a separate concern, it is its own test.** One rejected case is a plain `@Test`
-with `#expect(throws: DoseError.belowMinimum) { … }`. Several are a table with a `Rejected?` column,
-never one `#expect(throws:)` that every row shares.
+**When the rejection is a separate concern, it is its own table.** A rejection is a rule, also when
+there is one rejected case: write the table above, with the last accepted case beside the rejected
+case. Never a plain `@Test` with `#expect(throws:)`, which is missing from the report. Never a table
+of rejected rows only: its `Rejected?` column states one outcome, and one `#expect(throws:)` that
+every row shares hides it.
 
 ### A Threshold the Code Holds
 
@@ -422,6 +448,28 @@ first. The table then fails when the constant moves:
 func decidesFitnessToFly(hoursSinceRest: Int, maxDutyHours: Int, fitToFly: Bool) {
     #expect(DutyRules.maximumDutyHours == maxDutyHours)
     #expect(DutyRules.isFitToFly(hoursSinceRest: hoursSinceRest) == fitToFly)
+}
+```
+
+**The body reads every column.** Columns map to parameters by position, and Swift does not warn
+about a parameter that the body never reads. A column that no line of the body reads only looks
+checked: a wrong cell in it does not fail the test. Read each parameter in the call or in an
+`#expect`, as the constant above.
+
+**A limit that stops an operation is a rule, and it gets a table of its own.** The title states the
+limit, and the rows stand above the limit, at it and past it. As one row of another table, the
+result at the limit reads as a fault:
+
+```swift
+@TableTest("Keeps one keyholder on the rota", table: """
+    Scenario                  | Keyholders | Keyholders Leaving | Minimum Keyholders (Policy) | Keyholders Left?
+    Removal above the limit   | 3          | 1                  | 1                           | 2
+    Removal down to the limit | 3          | 2                  | 1                           | 1
+    Removal past the limit    | 3          | 5                  | 1                           | 1
+    """)
+func keepsOneKeyholderOnTheRota(keyholders: Int, leaving: Int, minimumKeyholders: Int, keyholdersLeft: Int) {
+    #expect(Rota.minimumKeyholders == minimumKeyholders)
+    #expect(Rota(keyholders: keyholders).removing(leaving).keyholders == keyholdersLeft)
 }
 ```
 
@@ -515,12 +563,14 @@ workflows.
 - [ ] **In a type**: every `@TableTest` function is inside a struct, class, enum or extension
 - [ ] **Parameter alignment**: one parameter for each data column, in column order; the scenario
   column has none
+- [ ] **Every column read**: the body reads each parameter; none is bound to `_`, and a column that
+  holds an app constant is asserted against that constant on the body's first line
 - [ ] **Straightforward function**: no `if`, `guard`, `switch`, ternary or loop in the test function,
   and no `??` or `.map` on a parameter; a helper or an enum member has none of these on a cell of
   another type, and calls that cell's own member
 - [ ] **One word on the app type**: an app type in a cell converts through `Codable`, `CaseIterable`
-  or `String` raw values on the app type — not a `switch`, a dictionary or a copy of the enum in the
-  test target
+  or `String` raw values on the app type, or a lookup of the app's own word through the app — not a
+  `switch`, a dictionary or a copy of the enum in the test target
 - [ ] **No decoder in the app**: no `init(from:)` added to an app type for a test, or written for
   a cell type of the test target; hand-written conversion is a `TableValueDecodable` or
   `TableTextDecodable` conformance in the test target, with a `public` witness on an app type, and
