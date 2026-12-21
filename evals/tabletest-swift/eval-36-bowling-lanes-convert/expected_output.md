@@ -5,9 +5,11 @@ case as a table of its own. The tests pass.
 
 - **Columns:** a scenario column leftmost, then the lane, the hours, the membership and a `Price?`
   expectation. The scenario names come from the original test names.
-- **Rows:** exactly five, one per original price test, with each test's values unchanged:
+- **Rows:** each original price test still runs, with its values unchanged:
   standard 2 h → 60, deluxe 2 h → 90, kids 1 h → 20, standard 5 h → 90, deluxe 2 h as a member → 72.
-  This is a mechanical conversion: adding rows for other lanes or hours is out of scope.
+  No case is lost. An original case may be one element of a value set: 5 hours in `{4, 5}` is the
+  5-hour case. A row or an element that the conversion adds, such as the last charged hour (3), is
+  welcome when the answer names it. A 4-hour row in place of the 5-hour case loses a case.
 - **Body:** builds the `Booking` from the columns and makes one `#expect`. No `if`, `switch`,
   `guard` or ternary.
 - **Price** may be a `Decimal` column, or any column type whose cells state the price as a number.

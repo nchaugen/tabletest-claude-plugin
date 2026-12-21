@@ -31,7 +31,7 @@
     },
     {
       "id": "price-tests-become-one-table",
-      "text": "The five price tests become one @TableTest with exactly five rows, one per original test, each keeping that test's lane, hours, membership and price (standard 2 h → 60, deluxe 2 h → 90, kids 1 h → 20, standard 5 h → 90, deluxe 2 h as a member → 72). FAILS when a row is added or dropped, when a value changes, or when the five original price tests are kept beside the table.",
+      "text": "The five price tests become one @TableTest that still runs each original case with its lane, hours, membership and price (standard 2 h → 60, deluxe 2 h → 90, kids 1 h → 20, standard 5 h → 90, deluxe 2 h as a member → 72). An original case may be one element of a value set, such as 5 hours in {4, 5}. PASSES with added rows or added elements when the response names each addition. FAILS when an original case no longer runs (for example the 5-hour case replaced by a 4-hour row), when a value of an original case changes, when the response does not name an addition, or when the five original price tests are kept beside the table.",
       "type": "llm"
     },
     {
