@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 - **tabletest-swift**: A rule that a reader of the report needs is a table, also with one or two rows. An exported report shows the tables only. A single rejection is a table with the last accepted case beside the rejected case, not a plain `@Test` with `#expect(throws:)`
 - **tabletest-swift**: A limit that stops an operation gets a table of its own. The title states the limit, and the rows stand above the limit, at it and past it
 - **tabletest-swift**: A reporting build (`TABLETEST_REPORTING`) adds one test, "TableTest manifest", to each table. The skill says how to compare the counts of two runs
+- **tabletest-swift**: The install snippet names tabletest-swift 0.4.0. In that release an app type named `Table`, `Row` or `Cell` is no longer ambiguous in a test file, a one-word title no longer hides an app type of the same name, and a table with no title takes a title from its function name
 
 ## [1.13.0] - 2026-12-21
 

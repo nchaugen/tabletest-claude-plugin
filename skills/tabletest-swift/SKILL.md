@@ -36,7 +36,7 @@ project tell the user the steps.**
        name: "WasteSorting",
        platforms: [.macOS(.v14)],
        dependencies: [
-           .package(url: "https://github.com/nchaugen/tabletest-swift.git", from: "0.3.0"),
+           .package(url: "https://github.com/nchaugen/tabletest-swift.git", from: "0.4.0"),
        ],
        targets: [
            .target(name: "WasteSorting"),
@@ -48,7 +48,7 @@ project tell the user the steps.**
    )
    ```
 
-   Write the version as it stands here. `0.3.0` is the lowest release this skill's guidance needs,
+   Write the version as it stands here. `0.4.0` is the lowest release this skill's guidance needs,
    and `from:` takes every later 0.x release, so there is no need to look up the newest one.
 
    In an Xcode project, the package is in the project, and the `TableTest` library is linked to the
