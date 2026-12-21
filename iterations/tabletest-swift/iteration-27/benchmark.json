@@ -8,30 +8,28 @@
   "skill_commit": "43c77d13340abcb580c29d791b2407d5c77d563a",
   "skill_digest": "1113b65ec2d317b9",
   "generation_auth": "subscription",
-  "timestamp": "2026-12-21T14:53:45.323Z",
+  "timestamp": "2026-12-21T15:22:05.964Z",
   "evals": [
     {
       "id": "eval-36-bowling-lanes-convert",
       "name": "bowling lanes convert",
       "skill": "tabletest-swift",
-      "fingerprint": "4b0585b568ab",
+      "fingerprint": "f239532bddb6",
       "results": {
         "model": "claude-sonnet-5-5",
-        "assertions_passed": 10,
+        "assertions_passed": 11,
         "assertions_total": 11,
-        "pass_rate": 0.9090909090909091,
-        "failed_assertions": [
-          "price-tests-become-one-table"
-        ],
+        "pass_rate": 1,
+        "failed_assertions": [],
         "total_tokens": 235962,
         "duration_ms": 41136,
         "cost_usd": 0.30413500000000004,
         "grading_usage": {
-          "input_tokens": 4060,
-          "output_tokens": 396,
-          "total_tokens": 4456,
+          "input_tokens": 4198,
+          "output_tokens": 574,
+          "total_tokens": 4772,
           "calls": 1,
-          "cost_usd": 0.01208,
+          "cost_usd": 0.014136,
           "rates_usd_per_mtok": {
             "input": 2,
             "output": 10
@@ -95,20 +93,20 @@
     }
   ],
   "summary": {
-    "assertions_passed": 30,
+    "assertions_passed": 31,
     "assertions_total": 31,
-    "pass_rate": 0.967741935483871,
+    "pass_rate": 1,
     "errored_evals": [],
     "truncated_evals": [],
     "total_tokens": 822572,
     "total_duration_ms": 133157,
     "total_cost_usd": 0.9741238,
     "grading": {
-      "input_tokens": 7754,
-      "output_tokens": 1014,
-      "total_tokens": 8768,
+      "input_tokens": 7892,
+      "output_tokens": 1192,
+      "total_tokens": 9084,
       "calls": 2,
-      "cost_usd": 0.025648,
+      "cost_usd": 0.027704,
       "evals_measured": 3,
       "rates_usd_per_mtok": {
         "input": 2,

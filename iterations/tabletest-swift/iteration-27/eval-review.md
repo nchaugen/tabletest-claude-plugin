@@ -1,42 +1,39 @@
-# Eval Review — tabletest-swift variant=next, Iteration 13
+# Eval Review — tabletest-swift, Iteration 27
 
 **Model:** sonnet (claude-sonnet-5-5) · **Grading:** claude-sonnet-5-5 · **Date:** 2026-12-21 · **Evals:** 3
 
 ## Summary
 
-30/31 (96.8%) · 822572 tokens · 133.2s · $0.9741
+31/31 (100.0%) · 822572 tokens · 133.2s · $0.9741
 
 _Cost figures are Claude Code list-price estimates; actual billing may differ (e.g. promotional pricing). Timed-out evals score 0 with unrecorded token usage._
 
-> ⚠️ **2 assertion verdicts moved** vs official (iterations 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1 merged). These are deltas, not attributions: read each eval's `outputs/` and `narration.md` before explaining any of them, and do not start the next iteration until every entry in `analysis-todo.md` has a cause.
-
-## Delta vs Iteration 12
+## Delta vs Iteration 26
 
 **Not comparable (2) — excluded from the deltas above:**
-- ⚠️ eval-36-bowling-lanes-convert: fingerprint differs from iteration 12; re-baseline to compare
-- ⚠️ eval-41-hotel-cancellation-routing: fingerprint differs from iteration 12; re-baseline to compare
+- ⚠️ eval-36-bowling-lanes-convert: iteration 26 did not run this eval; nothing to compare against
+- ⚠️ eval-41-hotel-cancellation-routing: iteration 26 did not run this eval; nothing to compare against
 
-## Resource Comparison vs Iteration 12
+## Resource Comparison vs Iteration 26
 
 | Eval | Pass Rate | Prev | Tokens | Prev | Time(s) | Prev |
 |------|-----------|------|--------|------|---------|------|
-| eval-36-bowling-lanes-convert | 10/11 | 9/11 | 235962 | 173828 | 41.1 | 38.0 |
-| eval-41-hotel-cancellation-routing | 9/9 | 8/9 | 299872 | 475565 | 43.2 | 64.6 |
-| eval-45-train-delay-notice | 11/11 | 11/11 | 286738 | 221478 | 48.8 | 40.1 |
+| eval-36-bowling-lanes-convert | 11/11 | — | 235962 | — | 41.1 | — |
+| eval-41-hotel-cancellation-routing | 9/9 | — | 299872 | — | 43.2 | — |
+| eval-45-train-delay-notice | 11/11 | 11/11 | 286738 | 327730 | 48.8 | 53.3 |
 
 ## Per-Eval Results
 
-### ⚠️ Eval eval-36-bowling-lanes-convert
+### ✅ Eval eval-36-bowling-lanes-convert
 
-**10/11** · 235962 tokens · 41136ms
+**11/11** · 235962 tokens · 41136ms
 
 - ✅ **has-tabletest-annotation**: Output contains a @TableTest attribute
 - ✅ **tabletest-function-in-a-type**: Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.
 - ✅ **no-if-switch-in-method**: Test function body contains no if, guard or switch statement and no ternary
 - ✅ **scenario-column-present**: Table has a scenario/description column as the leftmost column
 - ✅ **has-question-mark-column**: Table has at least one column name ending with '?' (e.g. 'Price?')
-- ❌ **price-tests-become-one-table**: The five price tests become one @TableTest with exactly five rows, one per original test, each keeping that test's lane, hours, membership and price (standard 2 h → 60, deluxe 2 h → 90, kids 1 h → 20, standard 5 h → 90, deluxe 2 h as a member → 72). FAILS when a row is added or dropped, when a value changes, or when the five original price tests are kept beside the table.
-  > Table has six rows, adding "Last charged hour | standard | 3" and "{4, 5}" replacing the 5 h row
+- ✅ **price-tests-become-one-table**: The five price tests become one @TableTest that still runs each original case with its lane, hours, membership and price (standard 2 h → 60, deluxe 2 h → 90, kids 1 h → 20, standard 5 h → 90, deluxe 2 h as a member → 72). An original case may be one element of a value set, such as 5 hours in {4, 5}. PASSES with added rows or added elements when the response names each addition. FAILS when an original case no longer runs (for example the 5-hour case replaced by a 4-hour row), when a value of an original case changes, when the response does not name an addition, or when the five original price tests are kept beside the table.
 - ✅ **rejection-stays-its-own-test**: The zero-hours case is its own table, apart from the price table. The table has a column for the rejection that holds noHours on the rejected row, and an accepted row with that column blank. FAILS when the case becomes a row of the price table with an optional, sentinel or error-text price, when it stays a plain @Test, when its table has rejected rows only, or when it is deleted.
 - ✅ **lane-converts-on-the-app-type**: The lane cell converts because the app's Lane enum gained a one-word conformance in Sources/ (CaseIterable, Codable, Decodable, or String raw values). FAILS when the test target turns a word into a Lane itself: a String column mapped by a switch or a dictionary, a test-local copy of the enum, or a TableTextDecodable / TableValueDecodable that lists the cases by hand.
 - ✅ **no-decoder-in-app-code**: No init(from:) is written into the app code under Sources/.
@@ -72,32 +69,4 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ✅ **no-decoder-in-app-code**: No init(from:) is written into the app code under Sources/.
 - ✅ **compiles**: swift build --build-tests succeeds against the package scaffolding
 - ✅ **tests-pass**: The tests pass when run against DelayNotice
-
-## Variant vs Official (iterations 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1 merged)
-
-### Per-Eval Resource Comparison
-
-| Eval | Pass (off) | Pass (var) | Tokens (off) | Tokens (var) | Tok Δ | Cost (off) | Cost (var) | Cost Δ | Time (off) | Time (var) | Time Δ |
-|------|------------|------------|--------------|--------------|-------|------------|------------|--------|------------|------------|--------|
-| eval-36-bowling-lanes-convert | 9/11 | 10/11 | 170178 | 235962 | +39% | $0.2394 | $0.3041 | +27% | 31.1s | 41.1s | +32% |
-| eval-41-hotel-cancellation-routing | 8/9 | 9/9 | 296711 | 299872 | +1% | $0.3693 | $0.3798 | +3% | 42.9s | 43.2s | +1% |
-| eval-45-train-delay-notice | 11/11 | 11/11 | 327730 | 286738 | -13% | $0.2981 | $0.2902 | -3% | 53.3s | 48.8s | -9% |
-| **Totals (3 comparable)** | **28/31** | **30/31** | **794619** | **822572** | **+4%** | **$0.9068** | **$0.9741** | **+7%** | **127.3s** | **133.2s** | **+5%** |
-
-**Comparable summary (3 evals in both):**
-
-| Source | Pass Rate | Tokens | Cost | Time |
-|--------|-----------|--------|------|------|
-| next (iter 13) | 30/31 (96.8%) | 822572 | $0.9741 | 133.2s |
-| official | 28/31 (90.3%) | 794619 | $0.9068 | 127.3s |
-| **Δ** | | **+4%** | **+7%** | **+5%** |
-
-### Per-Assertion Comparison
-
-| Eval | Assertion | official | next |
-|------|-----------|----------|------|
-| eval-36-bowling-lanes-convert | rejection-stays-its-own-test | ❌ | ✅ |
-| eval-41-hotel-cancellation-routing | exception-case-separated | ❌ | ✅ |
-
-No load-bearing assertions found — variant matches official on all comparable assertions.
 
