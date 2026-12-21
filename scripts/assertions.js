@@ -930,6 +930,16 @@ function boundaryVerdict(tables, boundaries, call) {
     : { passed: false, evidence: `${best.table.method} calls ${call} but has no row for ${best.missing.join(", ")}` };
 }
 
+/**
+ * A source line with its comment text removed: a Javadoc or block-comment line is empty, and a
+ * trailing line comment is cut. An annotation named in a comment is prose, not an annotation.
+ */
+function withoutComment(line) {
+  const trimmed = line.trimStart();
+  if (trimmed.startsWith("*") || trimmed.startsWith("/*") || trimmed.startsWith("//")) return "";
+  return line.replace(/\s\/\/.*$/, "");
+}
+
 const checkers = {
   "scenario-names-describe-conditions": ({ fileContent, evalSlug }) => {
     const echoes = SCENARIO_NAME_ECHOES[evalSlug];
@@ -992,7 +1002,7 @@ const checkers = {
 
       for (const block of splitIntoMemberBlocks(lines)) {
         const lineOf = (regex) => {
-          const index = block.find(i => regex.test(lines[i]));
+          const index = block.find(i => regex.test(withoutComment(lines[i])));
           return index === undefined ? -1 : index;
         };
         const tableTestLine = lineOf(/@TableTest\s*\(/);

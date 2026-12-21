@@ -51,6 +51,32 @@ describe("annotation-order", () => {
     assert.equal(result.passed, true, result.evidence);
   });
 
+  test("ignores an annotation name inside a comment or a Javadoc", () => {
+    const result = annotationOrder(`/**
+ * The assumptions in each {@code @Description} are proposals.
+ */
+class CartTest {
+
+    // Fixtures are declared in each @Description.
+    private static final int LIMIT = 3;
+
+    @DisplayName("Adds a product to the cart")
+    @Description("""
+        The catalogue is fixed.
+        """)
+    @TableTest("""
+        Quantity | Added?
+        1        | true
+        """)
+    void addsProduct(int quantity, boolean added) {
+        assertEquals(added, cart.add(quantity));
+    }
+}
+`);
+
+    assert.equal(result.passed, true, result.evidence);
+  });
+
   test("rejects @Description before @DisplayName within one method", () => {
     const result = annotationOrder(`class DateParserTest {
 
