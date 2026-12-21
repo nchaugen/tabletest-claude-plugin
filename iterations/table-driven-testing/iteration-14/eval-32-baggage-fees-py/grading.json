@@ -1,0 +1,66 @@
+{
+  "assertions": [
+    {
+      "id": "uses-parametrize",
+      "text": "Tests use @pytest.mark.parametrize (or pytest.param rows) — not one test function per case, and not a loop over cases inside a single test body.",
+      "passed": true,
+      "evidence": "Found @pytest.mark.parametrize"
+    },
+    {
+      "id": "parametrize-has-ids",
+      "text": "Parametrized cases carry scenario identifiers — an ids= argument or pytest.param(..., id=...) — so each case has a readable name in test output.",
+      "passed": true,
+      "evidence": "Parametrized cases carry ids (ids= or pytest.param id=)"
+    },
+    {
+      "id": "no-if-in-python-test",
+      "text": "Test function bodies contain no if/elif statements — expected outcomes come from the parametrized data, not branching logic.",
+      "passed": true,
+      "evidence": "No if/elif statements in test function bodies"
+    },
+    {
+      "id": "full-tier-enumeration",
+      "text": "Every fee tier is represented (included, 75-euro heavy, 150-euro oversize) and every boundary is tested from both sides: 23 kg (included) vs 24 kg (heavy), 32 kg (heavy) vs 33 kg (oversize), 45 kg (oversize) vs 46 kg (not accepted). Middle-tier boundaries (23/24 and 32/33) must not be skipped in favour of only the outer edges.",
+      "passed": true,
+      "evidence": "23→0, 24→75, 32→75, 33→150, 45→150 in fee test; 46 in rejection test"
+    },
+    {
+      "id": "scenario-names-describe-conditions",
+      "text": "Scenario ids name the variation the case exercises, not the result it produces. Decide each scenario id in two steps. (1) Read the expectation cells of that scenario id's own case — only those cells, never the rule and never another case. (2) The scenario id FAILS only when one of its words is a value in one of those cells, or says that value in other words — 'User cannot delete' beside an Allowed? cell of false, 'No discount applies' beside a Discount? cell of 0.00, 'Contractor gets no bonus' beside a Bonus? cell of 0, 'Blocked parcel' beside a State? cell of blocked. A scenario id whose words all come from the input cells, or from the situation the case starts in, PASSES even when a reader who knows the rule can predict the outcome from it: a count ('Third wrong code in a row'), a position against a limit ('Just outside the window', 'At the standard threshold, not above it'), a combination of inputs ('EU express, light package', 'Renewal with no claims'), a missing input ('Missing name'), or the rule itself ('Delivery and pickup items always split'). Do not fail an id because the outcome follows from it; fail it only when you can quote the expectation cell that it repeats. Also FAILS on generic labels ('Test 1', 'Test case 2'), which name no variation at all. A single offending id fails the assertion, and the evidence must quote that id and the cell it repeats. Judge every parametrized test in the file.",
+      "passed": true,
+      "evidence": "Ids like \"last weight in the lowest band\", \"first weight in the top band\" and \"last weight the airline accepts\" name no expectation cell value. Note \"accepts\" vs the fee cell 150 is not a repeat. However the rejection id \"first weight past the acceptance limit\" has the expectation cell BagNotAccepted, which \"acceptance\" arguably echoes"
+    },
+    {
+      "id": "exception-case-separated",
+      "text": "The over-45-kg not-accepted case is expressed as its own test (or clearly separated parametrized cases) using pytest.raises(BagNotAccepted) — not mixed into the fee table via sentinel values, None expectations, or branching inside the test body.",
+      "passed": true,
+      "evidence": "def test_rejects_bag_over_acceptance_limit ... with pytest.raises(expected_error): fee_for_checked_bag(weight_kg)"
+    },
+    {
+      "id": "concrete-domain-values",
+      "text": "Case values are concrete domain values (weights like 24, fees like 75) — not abstract placeholders or symbolic constants that hide the actual numbers from the reader.",
+      "passed": true,
+      "evidence": "pytest.param(24, 75, id=\"first weight in the middle band\")"
+    },
+    {
+      "id": "compiles",
+      "text": "pytest can import and collect the test modules against the project scaffolding",
+      "passed": true,
+      "evidence": "Compilation succeeded"
+    }
+  ],
+  "assertions_passed": 8,
+  "assertions_total": 8,
+  "pass_rate": 1,
+  "grading_usage": {
+    "input_tokens": 2881,
+    "output_tokens": 357,
+    "total_tokens": 3238,
+    "calls": 1,
+    "cost_usd": 0.009332,
+    "rates_usd_per_mtok": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}
