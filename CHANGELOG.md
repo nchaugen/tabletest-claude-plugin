@@ -10,7 +10,6 @@ All notable changes to this project will be documented in this file.
 - **All skills**: A situation or an action named in domain words (`intensive care`, `stops the drug`) is a concrete value, not an abstract label
 - **All skills**: An outcome that is the same in every row is a claim that the varied input does not decide it. The table keeps a row where the outcome differs, or states the claim as one row with a value set. In tabletest-swift this replaces the passage on a rejection that leaves the state unchanged
 - **tabletest, spec-by-example, table-driven-testing**: A scenario name says where its row stands against the rule. The skills name three faults (a word of an expectation cell, a generic label, a repeat of the input cells), as tabletest-swift does
-- **tabletest, spec-by-example, table-driven-testing**: Before a table for an operation that calls another, find the operation that decides the result. Where it already has a table, the missing cases go there as rows, and one test of the caller stays
 - **All skills**: The rules name the place for conversion code in each skill's own terms: a `@TypeConverter` method in tabletest, a conversion conformance or a member of the cell's own type in tabletest-swift
 - **tabletest, spec-by-example, table-driven-testing**: The example of *Test Rules, Not Arithmetic* shows its limit as a column
 - **tabletest-swift**: A conversion loses no case. The number of cases rises with the rows that crossing the input columns adds, and the answer explains each change of the number

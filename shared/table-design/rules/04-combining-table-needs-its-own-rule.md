@@ -24,11 +24,6 @@ Two symptoms:
   does not make it a new rule. If the wiring genuinely needs showing, that is one {{row}}, not a
   second pass over the ladder.
 
-**Find the operation that decides the result before you table one that calls it.** Where a test
-reaches a rule through a caller, the table belongs to the deciding operation. Where that operation
-already has a table, add the cases it lacks to that table as {{rows}}, and do not write a second copy
-through the caller. Keep one test of the caller, which shows that it uses the decision.
-
 **Salvage its {{rows}} before you delete it — and then delete it.** One or two {{rows}} of an
 end-to-end table often reach a case no single-rule table does. Deleting the table takes those with it
 and nothing reports the loss, so list the obligations only its {{rows}} discharge and move each into
