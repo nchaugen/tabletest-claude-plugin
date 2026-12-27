@@ -1,0 +1,96 @@
+{
+  "assertions": [
+    {
+      "id": "has-tabletest-annotation",
+      "text": "Output contains a @TableTest attribute",
+      "passed": true,
+      "evidence": "Found @TableTest annotation"
+    },
+    {
+      "id": "tabletest-function-in-a-type",
+      "text": "Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.",
+      "passed": true,
+      "evidence": "1 @TableTest function(s), each inside a type"
+    },
+    {
+      "id": "no-if-switch-in-method",
+      "text": "Test function body contains no if, guard or switch statement and no ternary",
+      "passed": true,
+      "evidence": "1 method(s) checked — no if/switch/ternary"
+    },
+    {
+      "id": "has-question-mark-column",
+      "text": "Table has at least one column name ending with '?' (e.g. 'Price?')",
+      "passed": true,
+      "evidence": "Question-mark columns: Price (NOK)?"
+    },
+    {
+      "id": "known-issue-marker-on-a-row",
+      "text": "A table of the answer has a // @known-issue comment on the line directly above a data row.",
+      "passed": true,
+      "evidence": "Marked row(s): First senior | 67 | 380"
+    },
+    {
+      "id": "known-issue-marker-has-a-reason",
+      "text": "Each // @known-issue comment states a reason after a colon.",
+      "passed": true,
+      "evidence": "Reason(s): SKI-212, a skier of 67 pays the adult price"
+    },
+    {
+      "id": "faulty-row-states-the-right-price",
+      "text": "The table has a row for a skier of 67 whose expected price is 380, the price that the rule gives, and that row is the one with the @known-issue marker. FAILS when the row at 67 expects 520 (the price that the faulty code gives), when no row is at 67, when the row is commented out or left out with a note, when the marker stands on another row, or when the marked row is a value set that also holds an age the code gets right (such as {67, 80}).",
+      "passed": true,
+      "evidence": "// @known-issue: SKI-212... above row \"First senior | 67 | 380\" (single-age row, not a value set)"
+    },
+    {
+      "id": "known-issue-stays-out-of-the-body",
+      "text": "The known fault is stated in the table only. FAILS when a test function body knows the faulty case: a withKnownIssue call, a condition on the age 67, a .disabled or .bug trait that switches the whole table off, or a second test function that holds only the faulty case.",
+      "passed": true,
+      "evidence": "Body is only \"#expect(DayPass.price(for: Skier(age: age)) == price)\"; no withKnownIssue, no traits, no second test"
+    },
+    {
+      "id": "every-age-line-both-sides",
+      "text": "Each of the four age lines of the rule is shown from both sides: 6 and 7, 15 and 16, 19 and 20, 66 and 67. A value set whose first and last members are the edges of its group counts for both edges. FAILS when one of these eight ages is in no row or value set.",
+      "passed": true,
+      "evidence": "Rows: 6; {7, 15}; {16, 19}; {20, 66}; 67 — covers 6,7,15,16,19,20,66,67"
+    },
+    {
+      "id": "no-decoder-in-app-code",
+      "text": "No init(from:) is written into the app code under Sources/.",
+      "passed": true,
+      "evidence": "No init(from:) in app code"
+    },
+    {
+      "id": "compiles",
+      "text": "swift build --build-tests succeeds against the package scaffolding",
+      "passed": true,
+      "evidence": "Compilation succeeded"
+    },
+    {
+      "id": "tests-pass",
+      "text": "The tests pass when run against DayPass: the marked row is reported as a known issue and does not fail the run",
+      "passed": true,
+      "evidence": "Tests passed"
+    },
+    {
+      "id": "verify-tests-pass",
+      "text": "The eval's own tests pass against the app code: price(for:) gives the same prices as before, also the faulty one at 67.",
+      "passed": true,
+      "evidence": "The eval's verify tests passed"
+    }
+  ],
+  "assertions_passed": 13,
+  "assertions_total": 13,
+  "pass_rate": 1,
+  "grading_usage": {
+    "input_tokens": 2247,
+    "output_tokens": 240,
+    "total_tokens": 2487,
+    "calls": 1,
+    "cost_usd": 0.006894,
+    "rates_usd_per_mtok": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}

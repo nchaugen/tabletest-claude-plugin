@@ -1,0 +1,174 @@
+{
+  "skill_name": "tabletest-swift (reference)",
+  "iteration": 7,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "unknown",
+  "skill_digest": "unknown",
+  "generation_auth": "unknown",
+  "timestamp": "2026-12-27T01:10:59.942Z",
+  "evals": [
+    {
+      "id": "eval-49-ski-day-pass",
+      "name": "ski day pass",
+      "skill": "tabletest-swift",
+      "fingerprint": "018716705bae",
+      "results": {
+        "model": null,
+        "assertions_passed": 13,
+        "assertions_total": 13,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 0,
+        "duration_ms": 0,
+        "cost_usd": 0,
+        "grading_usage": {
+          "input_tokens": 2247,
+          "output_tokens": 240,
+          "total_tokens": 2487,
+          "calls": 1,
+          "cost_usd": 0.006894,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-50-tea-shop-brewing",
+      "name": "tea shop brewing",
+      "skill": "tabletest-swift",
+      "fingerprint": "43decf1f4d90",
+      "results": {
+        "model": null,
+        "assertions_passed": 12,
+        "assertions_total": 12,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 0,
+        "duration_ms": 0,
+        "cost_usd": 0,
+        "grading_usage": {
+          "input_tokens": 2522,
+          "output_tokens": 186,
+          "total_tokens": 2708,
+          "calls": 1,
+          "cost_usd": 0.006904,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-51-swimming-pool-entry",
+      "name": "swimming pool entry",
+      "skill": "tabletest-swift",
+      "fingerprint": "2c4a4249d90e",
+      "results": {
+        "model": null,
+        "assertions_passed": 12,
+        "assertions_total": 12,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 0,
+        "duration_ms": 0,
+        "cost_usd": 0,
+        "grading_usage": {
+          "input_tokens": 2523,
+          "output_tokens": 307,
+          "total_tokens": 2830,
+          "calls": 1,
+          "cost_usd": 0.008116,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-52-campsite-review",
+      "name": "campsite review",
+      "skill": "tabletest-swift",
+      "fingerprint": "a061e93d08e7",
+      "results": {
+        "model": null,
+        "assertions_passed": 12,
+        "assertions_total": 12,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 0,
+        "duration_ms": 0,
+        "cost_usd": 0,
+        "grading_usage": {
+          "input_tokens": 3362,
+          "output_tokens": 343,
+          "total_tokens": 3705,
+          "calls": 1,
+          "cost_usd": 0.010154,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-53-mailroom-address-label",
+      "name": "mailroom address label",
+      "skill": "tabletest-swift",
+      "fingerprint": "85ee963da1c5",
+      "results": {
+        "model": null,
+        "assertions_passed": 10,
+        "assertions_total": 10,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 0,
+        "duration_ms": 0,
+        "cost_usd": 0,
+        "grading_usage": {
+          "input_tokens": 2433,
+          "output_tokens": 180,
+          "total_tokens": 2613,
+          "calls": 1,
+          "cost_usd": 0.006666,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 59,
+    "assertions_total": 59,
+    "pass_rate": 1,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 0,
+    "total_duration_ms": 0,
+    "total_cost_usd": 0,
+    "grading": {
+      "input_tokens": 13087,
+      "output_tokens": 1256,
+      "total_tokens": 14343,
+      "calls": 5,
+      "cost_usd": 0.038734,
+      "evals_measured": 5,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": [],
+  "cost_basis": "cli-list-price-estimate"
+}

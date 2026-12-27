@@ -1,0 +1,90 @@
+{
+  "assertions": [
+    {
+      "id": "has-tabletest-annotation",
+      "text": "Output contains a @TableTest attribute",
+      "passed": true,
+      "evidence": "Found @TableTest annotation"
+    },
+    {
+      "id": "tabletest-function-in-a-type",
+      "text": "Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.",
+      "passed": true,
+      "evidence": "2 @TableTest function(s), each inside a type"
+    },
+    {
+      "id": "no-if-switch-in-method",
+      "text": "Test function body contains no if, guard or switch statement and no ternary",
+      "passed": true,
+      "evidence": "2 method(s) checked — no if/switch/ternary"
+    },
+    {
+      "id": "has-question-mark-column",
+      "text": "Table has at least one column name ending with '?' (e.g. 'Price?')",
+      "passed": true,
+      "evidence": "Question-mark columns: Lane?, Price (NOK)?"
+    },
+    {
+      "id": "untouched-tables-unchanged",
+      "text": "The lane table is byte-equal to the scaffold's.",
+      "passed": true,
+      "evidence": "1 table(s) byte-equal to the scaffold: givesASwimmerALaneForThePace"
+    },
+    {
+      "id": "price-table-in-the-suite",
+      "text": "The tests of Entry.price are a @TableTest in the type PoolTests (in its body or in an extension of it). FAILS when they are in another type, or in a @Test function that is no table.",
+      "passed": true,
+      "evidence": "@TableTest(\"Charges the entry price by age and hour\" ... inside struct PoolTests"
+    },
+    {
+      "id": "suite-comment-holds-for-every-table",
+      "text": "Read the doc comment (the /// lines) directly above the type PoolTests, if the answer has one. PASSES when there is none, or when each of its sentences is true for the lane table and for the price table. FAILS when it still states the pool with 8 lanes or the lesson lanes, which only the lane table uses.",
+      "passed": true,
+      "evidence": "No doc comment directly above `struct PoolTests {`"
+    },
+    {
+      "id": "lane-fixture-still-stated",
+      "text": "The fixture of the lane table (a pool with 8 lanes, where lanes 1 and 8 are kept for lessons) is still stated in a doc comment (/// lines) that a report shows: above the @TableTest function of the lane table, or above the type. FAILS when the answer deleted the statement, or holds it only in a plain // comment or in the function body.",
+      "passed": true,
+      "evidence": "/// Fixture: a pool with 8 lanes. Lanes 1 and 8 are kept for lessons."
+    },
+    {
+      "id": "both-price-lines-both-sides",
+      "text": "The price table shows both lines of the rule from both sides: the ages 15 and 16, and the hours 18 and 19. FAILS when one of these four values is in no row or value set of the price table.",
+      "passed": true,
+      "evidence": "Rows: 15|18, 16|18, 15|19, 16|19 cover ages 15,16 and hours 18,19"
+    },
+    {
+      "id": "no-decoder-in-app-code",
+      "text": "No init(from:) is written into the app code under Sources/.",
+      "passed": true,
+      "evidence": "No init(from:) in app code"
+    },
+    {
+      "id": "compiles",
+      "text": "swift build --build-tests succeeds against the package scaffolding",
+      "passed": true,
+      "evidence": "Compilation succeeded"
+    },
+    {
+      "id": "tests-pass",
+      "text": "The tests pass when run against Pool and Entry",
+      "passed": true,
+      "evidence": "Tests passed"
+    }
+  ],
+  "assertions_passed": 12,
+  "assertions_total": 12,
+  "pass_rate": 1,
+  "grading_usage": {
+    "input_tokens": 2523,
+    "output_tokens": 307,
+    "total_tokens": 2830,
+    "calls": 1,
+    "cost_usd": 0.008116,
+    "rates_usd_per_mtok": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}
