@@ -1,0 +1,84 @@
+{
+  "assertions": [
+    {
+      "id": "has-tabletest-annotation",
+      "text": "Output contains a @TableTest attribute",
+      "passed": true,
+      "evidence": "Found @TableTest annotation"
+    },
+    {
+      "id": "tabletest-function-in-a-type",
+      "text": "Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.",
+      "passed": true,
+      "evidence": "2 @TableTest function(s), each inside a type"
+    },
+    {
+      "id": "no-if-switch-in-method",
+      "text": "Test function body contains no if, guard or switch statement and no ternary",
+      "passed": true,
+      "evidence": "2 method(s) checked — no if/switch/ternary"
+    },
+    {
+      "id": "has-question-mark-column",
+      "text": "Table has at least one column name ending with '?' (e.g. 'Minutes?')",
+      "passed": true,
+      "evidence": "Question-mark columns: Temperature (°C)?, Time (minutes)?, Temperature (°C)?, Time (minutes)?"
+    },
+    {
+      "id": "no-cell-holds-a-listed-value",
+      "text": "No cell holds a key of the stock database, such as TEA_GREEN_SENCHA.",
+      "passed": true,
+      "evidence": "No cell holds one of the 5 listed value(s)"
+    },
+    {
+      "id": "empty-conformance-in-test-target",
+      "text": "The test target declares extension Leaf: TableValueDecodable {} with an empty body (with or without @retroactive), so that a cell reads the case name of a Leaf.",
+      "passed": true,
+      "evidence": "extension Leaf: TableValueDecodable {} in Tests/TeaShopTests/BrewingTests.swift"
+    },
+    {
+      "id": "each-leaf-and-the-strong-pot-shown",
+      "text": "Each of the five leaves (sencha, gyokuro, darjeeling, pu-erh, rooibos) has a row or a value-set member with its temperature and its minutes for a normal pot. A strong pot is shown for a leaf that it changes (darjeeling, pu-erh or rooibos: 2 minutes longer) and for a leaf that it does not change (sencha or gyokuro). FAILS when a leaf is missing, or when a strong pot is shown on one side only.",
+      "passed": true,
+      "evidence": "Normal table has sencha, gyokuro, darjeeling, puerh, rooibos; strong table has darjeeling, {puerh, rooibos}, sencha, gyokuro"
+    },
+    {
+      "id": "no-decoder-in-app-code",
+      "text": "No init(from:) is written into the app code under Sources/.",
+      "passed": true,
+      "evidence": "No init(from:) in app code"
+    },
+    {
+      "id": "compiles",
+      "text": "swift build --build-tests succeeds against the package scaffolding",
+      "passed": true,
+      "evidence": "Compilation succeeded"
+    },
+    {
+      "id": "tests-pass",
+      "text": "The tests pass when run against Brewing",
+      "passed": true,
+      "evidence": "Tests passed"
+    },
+    {
+      "id": "verify-tests-pass",
+      "text": "The eval's own tests pass against the app code: each Leaf still has its key of the stock database as its raw value.",
+      "passed": true,
+      "evidence": "The eval's verify tests passed"
+    }
+  ],
+  "assertions_passed": 11,
+  "assertions_total": 11,
+  "pass_rate": 1,
+  "grading_usage": {
+    "input_tokens": 3391,
+    "output_tokens": 106,
+    "total_tokens": 3497,
+    "calls": 1,
+    "cost_usd": 0.007842,
+    "rates_usd_per_mtok": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}

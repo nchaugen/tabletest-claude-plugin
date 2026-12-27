@@ -1,0 +1,7 @@
+I converted two of the three tests in `Tests/ChargingTests/ChargingFeeTests.swift` to `@TableTest` and kept the third as `@Test(arguments:)`. `swift test` passes: 8 + 3 + 3 cases, the same as before.
+
+- **`chargesEachStartedQuarter`:** The eight tuples are now eight rows with `Scenario | Charger | Minutes | Fee (€)?` columns. The values are unchanged. Each row has a scenario name that describes the situation, such as "Last free minute", "Start of the second quarter" and "Overnight session". A doc comment states the rule: five free minutes, then a rate per started quarter, up to the session maximum.
+- **`chargesTheSessionMaximumForAnUnreadMeter`:** The `zip` of chargers and amounts is now three rows. The scenario names ("Lowest-rate charger" and so on) are my own wording, so rename them if you prefer.
+- **`isFreeForFiveMinutes`:** I left this as `@Test(arguments: Charger.allCases)`. It takes its chargers from the app, so a new `Charger` case gets tested automatically. A table that lists chargers by hand would lose that. A comment in the file explains this.
+
+I ran the table formatter, which realigned the columns. I did not touch `Package.swift`: it asks for `from: "0.3.0"`, and the build and tests worked as it stands.

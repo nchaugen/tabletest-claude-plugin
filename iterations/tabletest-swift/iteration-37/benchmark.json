@@ -1,0 +1,66 @@
+{
+  "skill_name": "tabletest-swift (next)",
+  "iteration": 18,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "a99a6ce95d9de223dfcc9c9dc6553d393428fb05",
+  "skill_digest": "4142c28f4edf9852",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-27T01:45:20.501Z",
+  "evals": [
+    {
+      "id": "eval-42-dog-daycare-admission",
+      "name": "dog daycare admission",
+      "skill": "tabletest-swift",
+      "fingerprint": "11d66e5007db",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 12,
+        "assertions_total": 12,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 176111,
+        "duration_ms": 25695,
+        "cost_usd": 0.1269178,
+        "grading_usage": {
+          "input_tokens": 3395,
+          "output_tokens": 260,
+          "total_tokens": 3655,
+          "calls": 1,
+          "cost_usd": 0.00939,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 12,
+    "assertions_total": 12,
+    "pass_rate": 1,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 176111,
+    "total_duration_ms": 25695,
+    "total_cost_usd": 0.1269178,
+    "grading": {
+      "input_tokens": 3395,
+      "output_tokens": 260,
+      "total_tokens": 3655,
+      "calls": 1,
+      "cost_usd": 0.00939,
+      "evals_measured": 1,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}
