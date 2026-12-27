@@ -1720,3 +1720,21 @@ belongs to the assertion.
 **Do not spend a skill loop on this.** If anything is written, it is a narrowing of
 `scenario-names-describe-conditions` — and § Check the residue when you narrow an assertion applies
 to it in full.
+
+## `scenario-names-add-to-the-row` flips on a name for a span — tabletest-swift eval-42, probed 2026-12-27
+
+Three gradings of one stored answer (`next/iteration-17`, plain and the suffixes `p1`, `p2`, since
+swept) gave F, P, F on this slot. Each quoted the same names: `Puppy with the first vaccination`,
+`Puppy with the second vaccination`, `Adult with a booster`, beside the cells `{12, 15}` and `1`,
+`{12, 15}` and `2`, `{16, 52}` and `2`.
+
+The slot text passes a name that states "a span of weeks, or the dose the rule asks for", and fails
+an answer where every new name "only repeats the words or values of its own input cells". `Puppy`
+names the span and `the second vaccination` names the dose, and both also paraphrase a cell. The
+text does not decide between the two readings, so the grader gives both.
+
+The prior of the slot was PPPPP, and `iteration-29` passed nearly the same names. A second draw
+(`next/iteration-18`) wrote boundary names and passed. Treat a loss on this slot as real only when
+the names are generic labels or plain copies of the cells. A repair of the text would say whether a
+domain word for a span of a value set (`Puppy` for 12 to 15 weeks) is a position against the rule.
+
