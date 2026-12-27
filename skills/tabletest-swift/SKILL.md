@@ -36,7 +36,7 @@ project tell the user the steps.**
        name: "WasteSorting",
        platforms: [.macOS(.v14)],
        dependencies: [
-           .package(url: "https://github.com/nchaugen/tabletest-swift.git", from: "0.4.0"),
+           .package(url: "https://github.com/nchaugen/tabletest-swift.git", from: "0.5.0"),
        ],
        targets: [
            .target(name: "WasteSorting"),
@@ -48,7 +48,7 @@ project tell the user the steps.**
    )
    ```
 
-   Write the version as it stands here. `0.4.0` is the lowest release this skill's guidance needs,
+   Write the version as it stands here. `0.5.0` is the lowest release this skill's guidance needs,
    and `from:` takes every later 0.x release, so there is no need to look up the newest one.
 
    In an Xcode project, the package is in the project, and the `TableTest` library is linked to the
@@ -132,6 +132,12 @@ Two titles in one type must differ. A title cannot hold a backtick or a backslas
 **A doc comment (`///`) above the function is the table's description.** Use it for the fixture,
 the domain context and the open questions. It must not publish the algorithm.
 
+**A doc comment above the type is the description of the suite. A report shows it above every table
+of the type**, so it holds only what is true for each of them. A fixture that one table uses is in
+the doc comment of that table. When you add a table to a type, read the doc comment of the type
+against the new table, and move each sentence that the new table makes false to the table it
+belongs to.
+
 ### Single Values and Quoting
 
 Text needs no quotes. The whitespace around a value is removed. Quote with `'…'` or `"…"` when the
@@ -156,6 +162,24 @@ text has a `|`, has whitespace at its ends, is empty, or starts with `[`, `{`, `
   or a colon: `['restRequired(hours: 10)', fit]`, `['12:30']`.
 - **A collection cannot hold a `nil` element.** Write absence in domain words (see *Values in
   Cells*), or blank the whole cell.
+
+### How a Report Shows a Collection
+
+A report shows a list with bullets. **Where a list holds the lines of a text, put
+`@ColumnRole(.lines)` on its parameter.** The report then shows one block of text, as the reader
+sees the text in the app:
+
+```swift
+func writesTheReceiptOfADeposit(items: [String], @ColumnRole(.lines) receipt: [String]) {
+```
+
+| Role | The cell holds | A report shows |
+|---|---|---|
+| `.lines` | a list of strings | one block of text, a line for each string |
+| `.namedLines` | a map from a name to a list of strings | one block of text for each name |
+| `.tree` | a list or a map, nested to any depth | a tree, each level below its parent |
+
+The role changes the report only: the parameter keeps its type, and the test runs as before.
 
 ### Value Sets
 
@@ -200,6 +224,34 @@ swift package --allow-writing-to-package-directory tabletest-format
 The macro checks the table when the tests compile. A malformed row is a compile error at that row,
 so `swift build --build-tests` is the parse check.
 
+### A Row That the Code Gets Wrong
+
+**A row states the result that the rule gives, also while the code gives another.** Keep the row in
+its table with the right expectation, and put `// @known-issue` with a reason on the line directly
+above it:
+
+```swift
+@TableTest("""
+    Scenario       | Items | Bin Capacity | Room Left?
+    Below capacity | 7     | 8            | true
+    // @known-issue: BIN-31, a bin at capacity reports room
+    At capacity    | 8     | 8            | false
+    """)
+func knowsWhenABinHasRoom(items: Int, binCapacity: Int, roomLeft: Bool) {
+    #expect(Bin(capacity: binCapacity, items: items).hasRoom == roomLeft)
+}
+```
+
+The row still runs. While it fails, the run does not fail, and the results show a known issue with
+the reason. When it passes, the test fails and asks you to remove the marker, so the team learns
+that the fix is in.
+
+- The reason says what is wrong, with the ticket where there is one.
+- In a row with a value set, each value must fail. Move a value that passes to a row of its own.
+- Never write the wrong result as the expectation, leave the row out, or disable the test.
+- Never move the row to a function of its own with `withKnownIssue` in the body. The table of the
+  rule then lacks the row.
+
 ## Values in Cells
 
 ### How a Cell Converts
@@ -222,6 +274,17 @@ applies decides:
 **An enum with `String` raw values reads the raw value, not the case name.** A raw value is often the
 word of the domain (`extra hot`). A case name in its cell is an error that names the raw value.
 
+**Where the raw values are storage keys (`WS_GLASS_01`), one line in the test target makes the cell
+read the case name** (`glass`):
+
+```swift
+extension WasteStream: TableValueDecodable {}
+```
+
+The body is empty: TableTest reads the case names of a `CaseIterable` enum. In an Xcode app project,
+write `@retroactive TableValueDecodable`. Never put a storage key in a cell, and never write the
+lookup of the case name yourself.
+
 ### Where Conversion Code Goes
 
 **Decide this before you write a column.** Take the first step that works:
@@ -229,7 +292,8 @@ word of the domain (`extra hot`). A case name in its cell is an error that names
 1. **The app type gets one word.** An app enum or struct that a cell holds gets `Codable`, or
    `CaseIterable` for a plain enum, in the app's own source. The conformance is synthesised, so it
    adds no behaviour. Then the cell reads the value as Swift spells it. An enum that already has
-   `String` raw values needs nothing.
+   `String` raw values needs nothing, or one line where its raw values are storage keys (see *How a
+   Cell Converts*).
 2. **A situation or a user action is a test-local enum with `String` raw values.** The enum builds
    the fixture from the word in the cell (see *Choose the Input Columns by What Decides the Result*
    in `references/table-design.md`). This models the test's input. It is not a conversion of an app
@@ -263,6 +327,9 @@ extension Roast: TableTextDecodable {
     }
 }
 ```
+
+Where the app has no such word, the exception does not apply: the cell holds the value as step 1
+gives it.
 
 The conformance lists no case by hand, so a case added in the app needs no change in the test. A
 cell type of the test target can check its text in the same way: it accepts `2026 – 2028` only when
@@ -570,7 +637,8 @@ workflows.
   another type, and calls that cell's own member
 - [ ] **One word on the app type**: an app type in a cell converts through `Codable`, `CaseIterable`
   or `String` raw values on the app type, or a lookup of the app's own word through the app — not a
-  `switch`, a dictionary or a copy of the enum in the test target
+  `switch`, a dictionary or a copy of the enum in the test target; an enum with storage keys reads
+  its case names through an empty `TableValueDecodable` conformance
 - [ ] **No decoder in the app**: no `init(from:)` added to an app type for a test, or written for
   a cell type of the test target; hand-written conversion is a `TableValueDecodable` or
   `TableTextDecodable` conformance in the test target, with a `public` witness on an app type, and
@@ -578,6 +646,12 @@ workflows.
 - [ ] **Outcomes as Swift spells them**: an enum result with data is one cell
   (`restRequired(hours: 10)`), not columns that the body puts back together
 - [ ] **Unique scenario names**: no two rows in one table have the same scenario name
+- [ ] **A known fault marked on its row**: a row that the code gets wrong states the right result in
+  its own table, below `// @known-issue` with a reason; no `withKnownIssue` in a body
+- [ ] **Suite comment true for each table**: the doc comment of the type holds nothing that only
+  one of its tables uses
+- [ ] **Lines shown as lines**: a list cell that holds the lines of a text has `@ColumnRole(.lines)`
+  on its parameter
 - [ ] **Optional for blank**: a column that can be blank has an optional parameter
 - [ ] **Computed arguments kept**: a `@Test(arguments:)` over a collection from the app stays, with
   its reason

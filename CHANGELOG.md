@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- **tabletest-swift**: A row that the code still gets wrong stays in its table with the right result, below a `// @known-issue` comment with a reason. The run stays green, and the test fails when the fix is in. The skill no longer writes a second test with `withKnownIssue` for such a row
+- **tabletest-swift**: A list cell that holds the lines of a text gets `@ColumnRole(.lines)` on its parameter, so that a report shows one block of text. The skill lists the three roles
+- **tabletest-swift**: An enum whose raw values are storage keys reads its case names through one line in the test target, `extension WasteStream: TableValueDecodable {}`. The skill no longer writes a lookup for such an enum
+- **tabletest-swift**: The doc comment of a suite type holds only what is true for each of its tables. A fixture that one table uses is in the doc comment of that table
+- **tabletest-swift**: The install snippet names tabletest-swift 0.5.0, the release that has the marker and the column roles
+
 ## [1.14.0] - 2026-12-21
 
 ### Changed
