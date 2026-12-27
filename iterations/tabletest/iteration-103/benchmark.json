@@ -1,0 +1,73 @@
+{
+  "skill_name": "tabletest",
+  "iteration": 103,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "8e38882a6b01494007b2e492ffcbc183987ab6f6",
+  "skill_digest": "987a9c8705876244",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-27T02:31:14.846Z",
+  "evals": [
+    {
+      "id": "eval-15-reis-discount",
+      "name": "reis discount",
+      "skill": "tabletest",
+      "fingerprint": "17f58e9115b2",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 28,
+        "assertions_total": 34,
+        "pass_rate": 0.8235294117647058,
+        "failed_assertions": [
+          "2.1-decomposition-concern-separation",
+          "scheme-derived-once",
+          "new-purchase-inclusion-published",
+          "2.17-zone-irrelevance-visible",
+          "no-table-reproves-another",
+          "rule-falsifiable-by-a-row"
+        ],
+        "total_tokens": 492816,
+        "duration_ms": 88110,
+        "cost_usd": 0.4059427000000001,
+        "grading_usage": {
+          "input_tokens": 28260,
+          "output_tokens": 1511,
+          "total_tokens": 29771,
+          "calls": 3,
+          "cost_usd": 0.07163,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 28,
+    "assertions_total": 34,
+    "pass_rate": 0.8235294117647058,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 492816,
+    "total_duration_ms": 88110,
+    "total_cost_usd": 0.4059427000000001,
+    "grading": {
+      "input_tokens": 28260,
+      "output_tokens": 1511,
+      "total_tokens": 29771,
+      "calls": 3,
+      "cost_usd": 0.07163,
+      "evals_measured": 1,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}

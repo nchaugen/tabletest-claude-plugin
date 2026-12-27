@@ -1749,3 +1749,19 @@ The slot asks the grader to do arithmetic over every row, and a row with a negat
 at a premium rate is where one pass got it wrong. The prior of the slot was PPP. Treat a single
 loss on this slot as real only after the row that the grader names is computed by hand.
 
+A second answer confirmed it the same day (`next/iteration-10`, eval-14): every value right by hand,
+and three gradings gave F, P, F. One failing pass wrote "correct" for each row that it named; the
+other read the cell `0.5` as `0`. Over the two answers the grader failed a right table in 3 of 6
+gradings. The slot passed in 14 official iterations before, so the rate depends on the answer:
+both answers hold rows with half hours or negative hours. A third variant answer
+(`next/iteration-11`) has a real error (1108.50 for 1108.25), which the grader found.
+
+## `no-duplicate-rows-within-a-table` flips on eval-15 — probed 2026-12-27
+
+Prior: 14 passes. The JVM marker variant failed it in two draws and passed in the third; the
+released skill passed in two control draws. Three gradings of the first failing answer gave F, F, P.
+The rows at fault differ between the answers: three window rows on the inside of the boundary
+(0, 719 and 720 hours), and two child rows that show that a history does not change the child
+discount. The second is the shape that the skill asks for when a value set cannot hold the input.
+Do not attribute one loss on this slot on eval-15.
+

@@ -1,0 +1,104 @@
+{
+  "skill_name": "tabletest",
+  "iteration": 102,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "8e38882a6b01494007b2e492ffcbc183987ab6f6",
+  "skill_digest": "987a9c8705876244",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-27T02:27:27.246Z",
+  "evals": [
+    {
+      "id": "eval-14-weekly-pay",
+      "name": "weekly pay",
+      "skill": "tabletest",
+      "fingerprint": "e5081ff5322d",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 21,
+        "assertions_total": 24,
+        "pass_rate": 0.875,
+        "failed_assertions": [
+          "1.6-readability-empty-cells",
+          "concerns-decomposed",
+          "no-duplicate-rows-within-a-table"
+        ],
+        "total_tokens": 265134,
+        "duration_ms": 48354,
+        "cost_usd": 0.29561800000000005,
+        "grading_usage": {
+          "input_tokens": 16830,
+          "output_tokens": 1123,
+          "total_tokens": 17953,
+          "calls": 2,
+          "cost_usd": 0.04489,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-15-reis-discount",
+      "name": "reis discount",
+      "skill": "tabletest",
+      "fingerprint": "17f58e9115b2",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 28,
+        "assertions_total": 34,
+        "pass_rate": 0.8235294117647058,
+        "failed_assertions": [
+          "2.1-decomposition-concern-separation",
+          "2.16-no-duplicate-tier-mapping",
+          "2.17-zone-irrelevance-visible",
+          "2.21-readability-relative-time",
+          "concerns-decomposed",
+          "rule-traceable-to-requirement"
+        ],
+        "total_tokens": 426357,
+        "duration_ms": 92197,
+        "cost_usd": 0.4054766,
+        "grading_usage": {
+          "input_tokens": 35837,
+          "output_tokens": 1878,
+          "total_tokens": 37715,
+          "calls": 4,
+          "cost_usd": 0.090454,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 49,
+    "assertions_total": 58,
+    "pass_rate": 0.8448275862068966,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 691491,
+    "total_duration_ms": 140551,
+    "total_cost_usd": 0.7010946,
+    "grading": {
+      "input_tokens": 52667,
+      "output_tokens": 3001,
+      "total_tokens": 55668,
+      "calls": 6,
+      "cost_usd": 0.13534400000000002,
+      "evals_measured": 2,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}
