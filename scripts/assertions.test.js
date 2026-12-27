@@ -1485,3 +1485,94 @@ describe("parameter-has-column-role", () => {
     assert.equal(result.passed, false);
   });
 });
+
+const javaSuite = (table) => `package com.example.parking;
+
+import org.tabletest.junit.TableTest;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class ParkingFeeTest {
+
+    @TableTest("""
+${table}
+        """)
+    void chargesAStayByItsLength(int minutes, int fee) {
+        assertEquals(fee, ParkingFee.forMinutes(minutes));
+    }
+}
+`;
+
+describe("known-issue markers in a JVM test file", () => {
+  const markedTable = `        Scenario          | Minutes | Fee?
+        // @known-issue: PARK-88, a stay of 30 minutes is charged
+        End of the free time | 30   | 0
+        First paid minute    | 31   | 25`;
+  const files = (path, table) => swiftFiles([path, javaSuite(table)]);
+
+  test("passes a marker above a data row of a Java table", () => {
+    const result = checkers["known-issue-marker-on-a-row"](
+      files("src/test/java/com/example/parking/ParkingFeeTest.java", markedTable));
+    assert.equal(result.passed, true, result.evidence);
+    assert.match(result.evidence, /End of the free time/);
+  });
+
+  test("reads the reason of a marker in a Kotlin test file", () => {
+    const result = checkers["known-issue-marker-has-a-reason"](
+      files("src/test/kotlin/com/example/parking/ParkingFeeTest.kt", markedTable));
+    assert.equal(result.passed, true, result.evidence);
+    assert.match(result.evidence, /PARK-88/);
+  });
+
+  test("does not read a marker in the main source set", () => {
+    const result = checkers["known-issue-marker-on-a-row"](
+      files("src/main/java/com/example/parking/ParkingFee.java", markedTable));
+    assert.equal(result.passed, false);
+  });
+});
+
+describe("tabletest-junit-at-least", () => {
+  const assertion = { version: "1.3.0" };
+  const check = (path, content) => checkers["tabletest-junit-at-least"]({
+    fileContent: "", allFiles: [{ path, content }], assertion });
+
+  test("passes a Gradle dependency at the version", () => {
+    const result = check("build.gradle", `dependencies {\n    testImplementation 'org.tabletest:tabletest-junit:1.3.0'\n}`);
+    assert.equal(result.passed, true, result.evidence);
+    assert.match(result.evidence, /1\.3\.0/);
+  });
+
+  test("passes a later version in the Kotlin DSL", () => {
+    assert.equal(check("build.gradle.kts", `testImplementation("org.tabletest:tabletest-junit:1.10.2")`).passed, true);
+  });
+
+  test("fails an earlier version", () => {
+    const result = check("build.gradle", `testImplementation "org.tabletest:tabletest-junit:1.2.3"`);
+    assert.equal(result.passed, false);
+    assert.match(result.evidence, /1\.2\.3/);
+  });
+
+  test("passes a Maven dependency at the version", () => {
+    const result = check("pom.xml", `<dependency>
+    <groupId>org.tabletest</groupId>
+    <artifactId>tabletest-junit</artifactId>
+    <version>1.3.0</version>
+    <scope>test</scope>
+</dependency>`);
+    assert.equal(result.passed, true, result.evidence);
+  });
+
+  test("fails a Maven dependency at an earlier version", () => {
+    assert.equal(check("pom.xml", `<artifactId>tabletest-junit</artifactId>\n<version>1.2.3</version>`).passed, false);
+  });
+
+  test("fails when no build file names a version", () => {
+    const result = check("build.gradle", `testImplementation "org.tabletest:tabletest-junit:$tabletestVersion"`);
+    assert.equal(result.passed, false);
+    assert.match(result.evidence, /No version/);
+  });
+
+  test("fails when the answer has no build file", () => {
+    assert.equal(check("src/test/java/ParkingFeeTest.java", "class ParkingFeeTest {}").passed, false);
+  });
+});

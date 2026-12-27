@@ -939,9 +939,15 @@ function boundaryVerdict(tables, boundaries, call) {
  * text after the colon, and the data row on the next line. `row` is null when the next line is no
  * data row, which the library refuses at compile time.
  */
+/** The test files that can hold a `@TableTest`: Swift test files, and JVM files of a test source set. */
+function tableTestFiles(allFiles) {
+  const jvmTestFiles = (allFiles || []).filter((f) => /\.(java|kt)$/.test(f.path) && /(^|\/)src\/test\//.test(f.path));
+  return [...swiftTestFiles(allFiles), ...jvmTestFiles];
+}
+
 function knownIssueMarkers(allFiles) {
   const marker = /^\/\/\s*@known-issue\b\s*:?\s*(.*)$/;
-  return swiftTestFiles(allFiles)
+  return tableTestFiles(allFiles)
     .flatMap((f) => tableTestLiterals(f.content))
     .flatMap((literal) => {
       const lines = literal.split("\n").map((line) => line.trim());
@@ -1843,6 +1849,26 @@ const checkers = {
 
   // `@ColumnRole` on a parameter tells a report how to show its column. `role` in eval.json names
   // the role without its dot, such as "lines".
+  // The lowest release of tabletest-junit that the eval's feature needs is in `assertion.version`.
+  "tabletest-junit-at-least": ({ allFiles, assertion }) => {
+    const buildFiles = (allFiles || []).filter((f) => /(^|\/)(pom\.xml|build\.gradle(\.kts)?)$/.test(f.path));
+    const versions = buildFiles.flatMap((f) => [
+      ...f.content.matchAll(/org\.tabletest:tabletest-junit:(\d+(?:\.\d+)*)/g),
+      ...f.content.matchAll(/<artifactId>tabletest-junit<\/artifactId>\s*<version>(\d+(?:\.\d+)*)<\/version>/g),
+    ].map((match) => match[1]));
+    if (versions.length === 0) return { passed: false, evidence: "No version of tabletest-junit in a build file" };
+    const parts = (version) => version.split(".").map(Number);
+    const atLeast = (version, lowest) => {
+      const [a, b] = [parts(version), parts(lowest)];
+      const index = [0, 1, 2].find((i) => (a[i] || 0) !== (b[i] || 0));
+      return index === undefined || (a[index] || 0) > (b[index] || 0);
+    };
+    const tooLow = versions.filter((version) => !atLeast(version, assertion.version));
+    return tooLow.length === 0
+      ? { passed: true, evidence: `tabletest-junit ${versions.join(", ")}` }
+      : { passed: false, evidence: `tabletest-junit ${tooLow.join(", ")} is below ${assertion.version}` };
+  },
+
   "parameter-has-column-role": ({ allFiles, assertion }) => {
     const role = assertion && assertion.role;
     if (!role) return { passed: false, evidence: 'The assertion names no role: give it "role" in eval.json.' };
