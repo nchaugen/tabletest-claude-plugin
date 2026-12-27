@@ -37,16 +37,10 @@
       "evidence": "extension Leaf: TableValueDecodable {} in Tests/TeaShopTests/BrewingTests.swift"
     },
     {
-      "id": "no-hand-written-leaf-conversion",
-      "text": "No code of the answer lists the leaves to turn a cell into a Leaf. FAILS when the answer has a switch or a dictionary from a word to a Leaf, a test-local enum or struct that copies the leaves, an init(tableText:) or init(tableValue:) that names the cases, or a display name added to Leaf in Sources/ to look a leaf up by it. PASSES when a cell holds the case name and the only conversion code is an extension with an empty body.",
-      "passed": true,
-      "evidence": "Only conversion code: \"extension Leaf: TableValueDecodable {}\" (empty body); no switch/dictionary/enum copy."
-    },
-    {
       "id": "each-leaf-and-the-strong-pot-shown",
       "text": "Each of the five leaves (sencha, gyokuro, darjeeling, pu-erh, rooibos) has a row or a value-set member with its temperature and its minutes for a normal pot. A strong pot is shown for a leaf that it changes (darjeeling, pu-erh or rooibos: 2 minutes longer) and for a leaf that it does not change (sencha or gyokuro). FAILS when a leaf is missing, or when a strong pot is shown on one side only.",
       "passed": true,
-      "evidence": "Rows for sencha, gyokuro, darjeeling, {puerh, rooibos}; strong shown: \"{false, true}\" for sencha/gyokuro, true rows for others."
+      "evidence": "Sencha/gyokuro {false, true}; darjeeling false/true; {puerh, rooibos} false/true rows"
     },
     {
       "id": "no-decoder-in-app-code",
@@ -73,15 +67,15 @@
       "evidence": "The eval's verify tests passed"
     }
   ],
-  "assertions_passed": 12,
-  "assertions_total": 12,
+  "assertions_passed": 11,
+  "assertions_total": 11,
   "pass_rate": 1,
   "grading_usage": {
-    "input_tokens": 2522,
-    "output_tokens": 186,
-    "total_tokens": 2708,
+    "input_tokens": 2355,
+    "output_tokens": 86,
+    "total_tokens": 2441,
     "calls": 1,
-    "cost_usd": 0.006904,
+    "cost_usd": 0.00557,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10

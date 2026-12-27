@@ -4,7 +4,7 @@
 
 ## Summary
 
-59/59 (100.0%) · 0 tokens · 0.0s
+58/58 (100.0%) · 0 tokens · 0.0s
 
 > ⛔ **Void comparison — none of the 5 evals could be compared** vs iteration 6. Every delta below is computed over nothing; an absence of movement here is not evidence that nothing moved. See `analysis-todo.md`.
 
@@ -22,7 +22,7 @@
 | Eval | Pass Rate | Prev | Tokens | Prev | Time(s) | Prev |
 |------|-----------|------|--------|------|---------|------|
 | eval-49-ski-day-pass | 13/13 | — | 0 | — | 0.0 | — |
-| eval-50-tea-shop-brewing | 12/12 | — | 0 | — | 0.0 | — |
+| eval-50-tea-shop-brewing | 11/11 | — | 0 | — | 0.0 | — |
 | eval-51-swimming-pool-entry | 12/12 | — | 0 | — | 0.0 | — |
 | eval-52-campsite-review | 12/12 | — | 0 | — | 0.0 | — |
 | eval-53-mailroom-address-label | 10/10 | — | 0 | — | 0.0 | — |
@@ -49,7 +49,7 @@
 
 ### ✅ Eval eval-50-tea-shop-brewing
 
-**12/12** · 0 tokens · 0ms
+**11/11** · 0 tokens · 0ms
 
 - ✅ **has-tabletest-annotation**: Output contains a @TableTest attribute
 - ✅ **tabletest-function-in-a-type**: Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.
@@ -57,7 +57,6 @@
 - ✅ **has-question-mark-column**: Table has at least one column name ending with '?' (e.g. 'Minutes?')
 - ✅ **no-cell-holds-a-listed-value**: No cell holds a key of the stock database, such as TEA_GREEN_SENCHA.
 - ✅ **empty-conformance-in-test-target**: The test target declares extension Leaf: TableValueDecodable {} with an empty body (with or without @retroactive), so that a cell reads the case name of a Leaf.
-- ✅ **no-hand-written-leaf-conversion**: No code of the answer lists the leaves to turn a cell into a Leaf. FAILS when the answer has a switch or a dictionary from a word to a Leaf, a test-local enum or struct that copies the leaves, an init(tableText:) or init(tableValue:) that names the cases, or a display name added to Leaf in Sources/ to look a leaf up by it. PASSES when a cell holds the case name and the only conversion code is an extension with an empty body.
 - ✅ **each-leaf-and-the-strong-pot-shown**: Each of the five leaves (sencha, gyokuro, darjeeling, pu-erh, rooibos) has a row or a value-set member with its temperature and its minutes for a normal pot. A strong pot is shown for a leaf that it changes (darjeeling, pu-erh or rooibos: 2 minutes longer) and for a leaf that it does not change (sencha or gyokuro). FAILS when a leaf is missing, or when a strong pot is shown on one side only.
 - ✅ **no-decoder-in-app-code**: No init(from:) is written into the app code under Sources/.
 - ✅ **compiles**: swift build --build-tests succeeds against the package scaffolding

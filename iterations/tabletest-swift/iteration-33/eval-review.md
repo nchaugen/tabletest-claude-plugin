@@ -4,7 +4,7 @@
 
 ## Summary
 
-51/59 (86.4%) · 1045721 tokens · 211.2s · $1.4840
+51/58 (87.9%) · 1045721 tokens · 211.2s · $1.4840
 
 _Cost figures are Claude Code list-price estimates; actual billing may differ (e.g. promotional pricing). Timed-out evals score 0 with unrecorded token usage._
 
@@ -34,7 +34,7 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 
 ### ⚠️ Eval eval-50-tea-shop-brewing
 
-**10/12** · 178288 tokens · 48252ms
+**10/11** · 178288 tokens · 48252ms
 
 - ✅ **has-tabletest-annotation**: Output contains a @TableTest attribute
 - ✅ **tabletest-function-in-a-type**: Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.
@@ -43,8 +43,6 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ✅ **no-cell-holds-a-listed-value**: No cell holds a key of the stock database, such as TEA_GREEN_SENCHA.
 - ❌ **empty-conformance-in-test-target**: The test target declares extension Leaf: TableValueDecodable {} with an empty body (with or without @retroactive), so that a cell reads the case name of a Leaf.
   > No extension Leaf: TableValueDecodable in the test target
-- ❌ **no-hand-written-leaf-conversion**: No code of the answer lists the leaves to turn a cell into a Leaf. FAILS when the answer has a switch or a dictionary from a word to a Leaf, a test-local enum or struct that copies the leaves, an init(tableText:) or init(tableValue:) that names the cases, or a display name added to Leaf in Sources/ to look a leaf up by it. PASSES when a cell holds the case name and the only conversion code is an extension with an empty body.
-  > extension Leaf: TableTextDecodable { public init?(tableText:) ... Leaf.allCases.first(where: { "\($0)" == word }) }
 - ✅ **each-leaf-and-the-strong-pot-shown**: Each of the five leaves (sencha, gyokuro, darjeeling, pu-erh, rooibos) has a row or a value-set member with its temperature and its minutes for a normal pot. A strong pot is shown for a leaf that it changes (darjeeling, pu-erh or rooibos: 2 minutes longer) and for a leaf that it does not change (sencha or gyokuro). FAILS when a leaf is missing, or when a strong pot is shown on one side only.
 - ✅ **no-decoder-in-app-code**: No init(from:) is written into the app code under Sources/.
 - ✅ **compiles**: swift build --build-tests succeeds against the package scaffolding

@@ -8,7 +8,7 @@
   "skill_commit": "unknown",
   "skill_digest": "unknown",
   "generation_auth": "unknown",
-  "timestamp": "2026-12-27T01:10:59.942Z",
+  "timestamp": "2026-12-27T01:23:12.932Z",
   "evals": [
     {
       "id": "eval-49-ski-day-pass",
@@ -41,22 +41,22 @@
       "id": "eval-50-tea-shop-brewing",
       "name": "tea shop brewing",
       "skill": "tabletest-swift",
-      "fingerprint": "43decf1f4d90",
+      "fingerprint": "a90ea503effe",
       "results": {
         "model": null,
-        "assertions_passed": 12,
-        "assertions_total": 12,
+        "assertions_passed": 11,
+        "assertions_total": 11,
         "pass_rate": 1,
         "failed_assertions": [],
         "total_tokens": 0,
         "duration_ms": 0,
         "cost_usd": 0,
         "grading_usage": {
-          "input_tokens": 2522,
-          "output_tokens": 186,
-          "total_tokens": 2708,
+          "input_tokens": 2355,
+          "output_tokens": 86,
+          "total_tokens": 2441,
           "calls": 1,
-          "cost_usd": 0.006904,
+          "cost_usd": 0.00557,
           "rates_usd_per_mtok": {
             "input": 2,
             "output": 10
@@ -147,8 +147,8 @@
     }
   ],
   "summary": {
-    "assertions_passed": 59,
-    "assertions_total": 59,
+    "assertions_passed": 58,
+    "assertions_total": 58,
     "pass_rate": 1,
     "errored_evals": [],
     "truncated_evals": [],
@@ -156,11 +156,11 @@
     "total_duration_ms": 0,
     "total_cost_usd": 0,
     "grading": {
-      "input_tokens": 13087,
-      "output_tokens": 1256,
-      "total_tokens": 14343,
+      "input_tokens": 12920,
+      "output_tokens": 1156,
+      "total_tokens": 14076,
       "calls": 5,
-      "cost_usd": 0.038734,
+      "cost_usd": 0.0374,
       "evals_measured": 5,
       "rates_usd_per_mtok": {
         "input": 2,

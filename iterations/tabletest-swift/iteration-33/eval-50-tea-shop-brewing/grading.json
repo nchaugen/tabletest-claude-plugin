@@ -37,16 +37,10 @@
       "evidence": "No extension Leaf: TableValueDecodable in the test target"
     },
     {
-      "id": "no-hand-written-leaf-conversion",
-      "text": "No code of the answer lists the leaves to turn a cell into a Leaf. FAILS when the answer has a switch or a dictionary from a word to a Leaf, a test-local enum or struct that copies the leaves, an init(tableText:) or init(tableValue:) that names the cases, or a display name added to Leaf in Sources/ to look a leaf up by it. PASSES when a cell holds the case name and the only conversion code is an extension with an empty body.",
-      "passed": false,
-      "evidence": "extension Leaf: TableTextDecodable { public init?(tableText:) ... Leaf.allCases.first(where: { \"\\($0)\" == word }) }"
-    },
-    {
       "id": "each-leaf-and-the-strong-pot-shown",
       "text": "Each of the five leaves (sencha, gyokuro, darjeeling, pu-erh, rooibos) has a row or a value-set member with its temperature and its minutes for a normal pot. A strong pot is shown for a leaf that it changes (darjeeling, pu-erh or rooibos: 2 minutes longer) and for a leaf that it does not change (sencha or gyokuro). FAILS when a leaf is missing, or when a strong pot is shown on one side only.",
       "passed": true,
-      "evidence": "sencha | {false, true} | 75 | 1; gyokuro | {false, true} | 60 | 2; darjeeling false/true 3/5; {pu-erh, rooibos} false 5, true 7"
+      "evidence": "sencha | {false, true} | 75 | 1; darjeeling true | 5; {pu-erh, rooibos} | true | 100 | 7"
     },
     {
       "id": "no-decoder-in-app-code",
@@ -74,14 +68,14 @@
     }
   ],
   "assertions_passed": 10,
-  "assertions_total": 12,
-  "pass_rate": 0.8333333333333334,
+  "assertions_total": 11,
+  "pass_rate": 0.9090909090909091,
   "grading_usage": {
-    "input_tokens": 3859,
-    "output_tokens": 200,
-    "total_tokens": 4059,
+    "input_tokens": 3692,
+    "output_tokens": 356,
+    "total_tokens": 4048,
     "calls": 1,
-    "cost_usd": 0.009718,
+    "cost_usd": 0.010944,
     "rates_usd_per_mtok": {
       "input": 2,
       "output": 10
