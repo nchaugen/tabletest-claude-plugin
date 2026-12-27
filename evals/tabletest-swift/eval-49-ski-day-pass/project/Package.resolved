@@ -1,0 +1,24 @@
+{
+  "originHash" : "25383c35e44989e972c4e8245c395ac39ec8c7fbfa8cc738fca2c92cc7812d06",
+  "pins" : [
+    {
+      "identity" : "swift-syntax",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-syntax.git",
+      "state" : {
+        "revision" : "79e4b74a295b6eb74a8b585e3a39d29e70c1dbd1",
+        "version" : "603.0.2"
+      }
+    },
+    {
+      "identity" : "tabletest-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/nchaugen/tabletest-swift.git",
+      "state" : {
+        "revision" : "233721c4d9e422b5cf3031f1278e6f9f69f5e23f",
+        "version" : "0.5.1"
+      }
+    }
+  ],
+  "version" : 3
+}

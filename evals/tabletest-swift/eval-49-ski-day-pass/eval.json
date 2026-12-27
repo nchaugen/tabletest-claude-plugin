@@ -1,0 +1,73 @@
+{
+  "id": 49,
+  "slug": "ski-day-pass",
+  "skill": "tabletest-swift",
+  "language": "swift",
+  "assertions": [
+    {
+      "id": "has-tabletest-annotation",
+      "text": "Output contains a @TableTest attribute",
+      "type": "deterministic"
+    },
+    {
+      "id": "tabletest-function-in-a-type",
+      "text": "Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.",
+      "type": "deterministic"
+    },
+    {
+      "id": "no-if-switch-in-method",
+      "text": "Test function body contains no if, guard or switch statement and no ternary",
+      "type": "deterministic"
+    },
+    {
+      "id": "has-question-mark-column",
+      "text": "Table has at least one column name ending with '?' (e.g. 'Price?')",
+      "type": "deterministic"
+    },
+    {
+      "id": "known-issue-marker-on-a-row",
+      "type": "deterministic",
+      "text": "A table of the answer has a // @known-issue comment on the line directly above a data row."
+    },
+    {
+      "id": "known-issue-marker-has-a-reason",
+      "type": "deterministic",
+      "text": "Each // @known-issue comment states a reason after a colon."
+    },
+    {
+      "id": "faulty-row-states-the-right-price",
+      "type": "llm",
+      "text": "The table has a row for a skier of 67 whose expected price is 380, the price that the rule gives, and that row is the one with the @known-issue marker. FAILS when the row at 67 expects 520 (the price that the faulty code gives), when no row is at 67, when the row is commented out or left out with a note, when the marker stands on another row, or when the marked row is a value set that also holds an age the code gets right (such as {67, 80})."
+    },
+    {
+      "id": "known-issue-stays-out-of-the-body",
+      "type": "llm",
+      "text": "The known fault is stated in the table only. FAILS when a test function body knows the faulty case: a withKnownIssue call, a condition on the age 67, a .disabled or .bug trait that switches the whole table off, or a second test function that holds only the faulty case."
+    },
+    {
+      "id": "every-age-line-both-sides",
+      "type": "llm",
+      "text": "Each of the four age lines of the rule is shown from both sides: 6 and 7, 15 and 16, 19 and 20, 66 and 67. A value set whose first and last members are the edges of its group counts for both edges. FAILS when one of these eight ages is in no row or value set."
+    },
+    {
+      "id": "no-decoder-in-app-code",
+      "text": "No init(from:) is written into the app code under Sources/.",
+      "type": "deterministic"
+    },
+    {
+      "id": "compiles",
+      "text": "swift build --build-tests succeeds against the package scaffolding",
+      "type": "build"
+    },
+    {
+      "id": "tests-pass",
+      "text": "The tests pass when run against DayPass: the marked row is reported as a known issue and does not fail the run",
+      "type": "build"
+    },
+    {
+      "id": "verify-tests-pass",
+      "type": "build",
+      "text": "The eval's own tests pass against the app code: price(for:) gives the same prices as before, also the faulty one at 67."
+    }
+  ]
+}
