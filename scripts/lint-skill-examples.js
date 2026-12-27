@@ -203,6 +203,9 @@ const EVAL_DOMAIN_TERMS = [
   "daycare", "puppy", "puppies", "ballot", "voter", "delay notice", "departure",
   // Eval 46.
   "loan reminder", "library loan", "overdue", "renewal",
+  // Evals 49 to 53 (tabletest-swift) and eval 54 (tabletest).
+  "day pass", "skier", "tea shop", "sencha", "swimming pool", "campsite", "caravan",
+  "address label", "mailroom", "bike share", "trip fee",
 ];
 
 /**
@@ -238,6 +241,9 @@ const GENERIC_IDENTIFIERS = new Set([
   // Swift language and package words: the Swift suite's answer keys name them as types and
   // folders, and every Swift illustration must too.
   "bool", "codable", "decimal", "decodable", "sources",
+  // A JUnit annotation: the answer key of the known-issue eval names it as a thing not to use,
+  // and the skill must name it for the same reason.
+  "disabled",
 ]);
 
 const IDENTIFIER_PATTERN = /\b[A-Z][a-z]{3,}\b|\b[A-Z]{3,}(?:_[A-Z]+)*\b/g;
