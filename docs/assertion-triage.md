@@ -1738,3 +1738,14 @@ The prior of the slot was PPPPP, and `iteration-29` passed nearly the same names
 the names are generic labels or plain copies of the cells. A repair of the text would say whether a
 domain word for a span of a value set (`Puppy` for 12 to 15 weeks) is a position against the rule.
 
+## `1.8-correctness-expected-values` failed a right table on a negative Sunday hour — eval-14, probed 2026-12-27
+
+Three gradings of one stored answer (`next/iteration-9`, plain and the suffixes `p1`, `p2`, since
+swept) gave F, P, P. The failing pass priced a row with 10 weekday hours and -4 Sunday hours at
+`200 - 80 = 120?`. Sunday hours are double time: 200 - 160 = 40, which the row states. Every other
+value of the answer is right too; each row was computed by hand.
+
+The slot asks the grader to do arithmetic over every row, and a row with a negative number of hours
+at a premium rate is where one pass got it wrong. The prior of the slot was PPP. Treat a single
+loss on this slot as real only after the row that the grader names is computed by hand.
+
