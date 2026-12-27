@@ -934,6 +934,27 @@ function boundaryVerdict(tables, boundaries, call) {
  * A source line with its comment text removed: a Javadoc or block-comment line is empty, and a
  * trailing line comment is cut. An annotation named in a comment is prose, not an annotation.
  */
+/**
+ * The `// @known-issue` markers inside the tables of the Swift test files, as {reason, row}: the
+ * text after the colon, and the data row on the next line. `row` is null when the next line is no
+ * data row, which the library refuses at compile time.
+ */
+function knownIssueMarkers(allFiles) {
+  const marker = /^\/\/\s*@known-issue\b\s*:?\s*(.*)$/;
+  return swiftTestFiles(allFiles)
+    .flatMap((f) => tableTestLiterals(f.content))
+    .flatMap((literal) => {
+      const lines = literal.split("\n").map((line) => line.trim());
+      return lines.flatMap((line, index) => {
+        const match = line.match(marker);
+        if (!match) return [];
+        const next = lines[index + 1] || "";
+        const isDataRow = next !== "" && !next.startsWith("//") && lines.slice(0, index).some((l) => l !== "" && !l.startsWith("//"));
+        return [{ reason: match[1].trim(), row: isDataRow ? next.replace(/\s+/g, " ") : null }];
+      });
+    });
+}
+
 function withoutComment(line) {
   const trimmed = line.trimStart();
   if (trimmed.startsWith("*") || trimmed.startsWith("/*") || trimmed.startsWith("//")) return "";
@@ -1753,6 +1774,87 @@ const checkers = {
       else if (after.get(name) !== before.get(name)) violations.push(`the table of ${name} differs from the scaffold's`);
     }
     return verdict(violations, `${names.length} table(s) byte-equal to the scaffold: ${names.join(", ")}`);
+  },
+
+  // A `// @known-issue` comment on the line directly above a data row keeps a row that the code
+  // gets wrong in its table: the row runs, and the test fails when the row starts to pass.
+  "known-issue-marker-on-a-row": ({ allFiles }) => {
+    const markers = knownIssueMarkers(allFiles);
+    if (markers.length === 0) return { passed: false, evidence: "No @known-issue marker in a table" };
+    const stray = markers.filter((marker) => marker.row === null);
+    return stray.length === 0
+      ? { passed: true, evidence: `Marked row(s): ${markers.map((marker) => marker.row).join("; ")}` }
+      : { passed: false, evidence: `A @known-issue marker has no data row on the next line (${stray.length})` };
+  },
+
+  // The reason of a marker is what a report shows beside the row.
+  "known-issue-marker-has-a-reason": ({ allFiles }) => {
+    const markers = knownIssueMarkers(allFiles);
+    if (markers.length === 0) return { passed: false, evidence: "No @known-issue marker in a table" };
+    const bare = markers.filter((marker) => marker.reason === "");
+    return bare.length === 0
+      ? { passed: true, evidence: `Reason(s): ${markers.map((marker) => marker.reason).join("; ")}` }
+      : { passed: false, evidence: `${bare.length} @known-issue marker(s) with no reason` };
+  },
+
+  // Some words must never be a cell: the keys under which an app stores a value, for example.
+  // `values` in eval.json lists them. A cell holds one also inside a set, a list or quotes.
+  "no-cell-holds-a-listed-value": ({ allFiles, assertion }) => {
+    const values = (assertion && assertion.values) || [];
+    if (values.length === 0) {
+      return { passed: false, evidence: 'The assertion lists no value: give it "values" in eval.json.' };
+    }
+    const holds = (cell, value) => new RegExp(`(^|[^A-Za-z0-9_])${escapeRegExp(value)}([^A-Za-z0-9_]|$)`).test(cell);
+    const violations = swiftTestFiles(allFiles)
+      .flatMap((f) => eachDataCell(f.content))
+      .flatMap(({ table, header, cell }) => values
+        .filter((value) => holds(cell, value))
+        .map((value) => `${table.method} column "${header}" holds ${value}`));
+    return verdict([...new Set(violations)], `No cell holds one of the ${values.length} listed value(s)`);
+  },
+
+  // One line in the test target can change how a cell reads an app type: an extension that adds a
+  // protocol and has no body. `typeName` and `protocol` in eval.json name the two.
+  "empty-conformance-in-test-target": ({ allFiles, assertion }) => {
+    const { typeName, protocol } = assertion || {};
+    if (!typeName || !protocol) {
+      return { passed: false, evidence: 'The assertion names no conformance: give it "typeName" and "protocol" in eval.json.' };
+    }
+    const head = new RegExp(`\\bextension\\s+${escapeRegExp(typeName)}\\s*:([^{]*)\\{`, "g");
+    const found = [];
+    for (const f of swiftTestFiles(allFiles)) {
+      const masked = maskSwiftLiteralsAndComments(f.content);
+      let match;
+      while ((match = head.exec(masked)) !== null) {
+        if (!new RegExp(`\\b${escapeRegExp(protocol)}\\b`).test(match[1])) continue;
+        const open = match.index + match[0].length - 1;
+        const close = matchingBrace(masked, open);
+        found.push({ path: f.path, empty: close !== -1 && masked.slice(open + 1, close).trim() === "" });
+      }
+    }
+    if (found.length === 0) {
+      return { passed: false, evidence: `No extension ${typeName}: ${protocol} in the test target` };
+    }
+    const withBody = found.filter((one) => !one.empty);
+    return withBody.length === 0
+      ? { passed: true, evidence: `extension ${typeName}: ${protocol} {} in ${found[0].path}` }
+      : { passed: false, evidence: `extension ${typeName}: ${protocol} has a body in ${withBody[0].path}` };
+  },
+
+  // `@ColumnRole` on a parameter tells a report how to show its column. `role` in eval.json names
+  // the role without its dot, such as "lines".
+  "parameter-has-column-role": ({ allFiles, assertion }) => {
+    const role = assertion && assertion.role;
+    if (!role) return { passed: false, evidence: 'The assertion names no role: give it "role" in eval.json.' };
+    const withRole = new RegExp(`@ColumnRole\\(\\s*\\.${escapeRegExp(role)}\\b(?:\\([^)]*\\))?\\s*\\)\\s*(\\w+)\\s*:`);
+    const parameters = swiftTestFiles(allFiles)
+      .flatMap((f) => swiftTableTestFunctions(f.content))
+      .map((fn) => fn.parameters.match(withRole))
+      .filter(Boolean)
+      .map((match) => match[1]);
+    return parameters.length > 0
+      ? { passed: true, evidence: `@ColumnRole(.${role}) on the parameter ${parameters.join(", ")}` }
+      : { passed: false, evidence: `No @TableTest parameter has @ColumnRole(.${role})` };
   },
 
   // --- Swift (table-driven-testing skill) ---

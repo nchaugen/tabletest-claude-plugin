@@ -1308,3 +1308,180 @@ ${body}
     assert.equal(result.passed, true, result.evidence);
   });
 });
+
+const swiftFiles = (...pairs) => ({ fileContent: "", allFiles: pairs.map(([path, content]) => ({ path, content })) });
+
+const swiftSuite = (table, parameters = "age: Int, price: Int") => `import TableTest
+import Testing
+@testable import Slope
+
+struct DayPassTests {
+    @TableTest("Charges the price of the age group", table: """
+${table}
+        """)
+    func chargesThePriceOfTheAgeGroup(${parameters}) {
+        #expect(DayPass.price(for: Skier(age: age)) == price)
+    }
+}
+`;
+
+describe("known-issue-marker-on-a-row", () => {
+  const check = (table) => checkers["known-issue-marker-on-a-row"](
+    swiftFiles(["Tests/SlopeTests/DayPassTests.swift", swiftSuite(table)]));
+
+  test("passes a marker on the line above a data row", () => {
+    const result = check(`        Scenario     | Age | Price?
+        Last adult   | 66  | 520
+        // @known-issue: SKI-212, a skier of 67 pays the adult price
+        First senior | 67  | 380`);
+    assert.equal(result.passed, true, result.evidence);
+    assert.match(result.evidence, /First senior/);
+  });
+
+  test("fails a table with no marker", () => {
+    const result = check(`        Scenario     | Age | Price?
+        Last adult   | 66  | 520
+        First senior | 67  | 380`);
+    assert.equal(result.passed, false);
+  });
+
+  test("fails a plain comment that only names the fault", () => {
+    const result = check(`        Scenario     | Age | Price?
+        // known issue: SKI-212
+        First senior | 67  | 380`);
+    assert.equal(result.passed, false);
+  });
+
+  test("fails a marker that stands above no data row", () => {
+    const result = check(`        Scenario     | Age | Price?
+        First senior | 67  | 380
+        // @known-issue: SKI-212`);
+    assert.equal(result.passed, false);
+    assert.match(result.evidence, /no data row/);
+  });
+
+  test("does not read a marker outside a table", () => {
+    const outside = swiftSuite(`        Scenario     | Age | Price?
+        First senior | 67  | 380`).replace("struct DayPassTests", "// @known-issue: SKI-212\nstruct DayPassTests");
+    const result = checkers["known-issue-marker-on-a-row"](swiftFiles(["Tests/SlopeTests/DayPassTests.swift", outside]));
+    assert.equal(result.passed, false);
+  });
+});
+
+describe("known-issue-marker-has-a-reason", () => {
+  const check = (marker) => checkers["known-issue-marker-has-a-reason"](
+    swiftFiles(["Tests/SlopeTests/DayPassTests.swift", swiftSuite(`        Scenario     | Age | Price?
+        ${marker}
+        First senior | 67  | 380`)]));
+
+  test("passes a marker with a reason", () => {
+    const result = check("// @known-issue: a skier of 67 pays the adult price");
+    assert.equal(result.passed, true, result.evidence);
+  });
+
+  test("fails a marker with no reason", () => {
+    assert.equal(check("// @known-issue").passed, false);
+    assert.equal(check("// @known-issue:").passed, false);
+  });
+
+  test("fails when the answer has no marker", () => {
+    const result = check("// the senior price starts at 67");
+    assert.equal(result.passed, false);
+    assert.match(result.evidence, /No @known-issue marker/);
+  });
+});
+
+describe("no-cell-holds-a-listed-value", () => {
+  const assertion = { values: ["TEA_GREEN_SENCHA", "HERB_ROOIBOS"] };
+  const check = (table) => checkers["no-cell-holds-a-listed-value"]({
+    ...swiftFiles(["Tests/TeaShopTests/BrewingTests.swift", swiftSuite(table, "leaf: Leaf, minutes: Int")]),
+    assertion,
+  });
+
+  test("passes cells that hold other words", () => {
+    const result = check(`        Leaf    | Minutes?
+        sencha  | 1
+        rooibos | 5`);
+    assert.equal(result.passed, true, result.evidence);
+  });
+
+  test("fails a cell that holds a listed value", () => {
+    const result = check(`        Leaf             | Minutes?
+        TEA_GREEN_SENCHA | 1
+        rooibos          | 5`);
+    assert.equal(result.passed, false);
+    assert.match(result.evidence, /TEA_GREEN_SENCHA/);
+  });
+
+  test("fails a listed value inside a value set and inside quotes", () => {
+    const result = check(`        Leaf                                 | Minutes?
+        {"TEA_GREEN_SENCHA", 'HERB_ROOIBOS'} | 1`);
+    assert.equal(result.passed, false);
+  });
+
+  test("fails loudly when the assertion lists no value", () => {
+    const result = checkers["no-cell-holds-a-listed-value"]({
+      ...swiftFiles(["Tests/TeaShopTests/BrewingTests.swift", swiftSuite("        Leaf | Minutes?\n        sencha | 1")]),
+      assertion: {},
+    });
+    assert.equal(result.passed, false);
+    assert.match(result.evidence, /"values"/);
+  });
+});
+
+describe("empty-conformance-in-test-target", () => {
+  const assertion = { typeName: "Leaf", protocol: "TableValueDecodable" };
+  const check = (...pairs) => checkers["empty-conformance-in-test-target"]({ ...swiftFiles(...pairs), assertion });
+
+  test("passes the one line, with and without @retroactive", () => {
+    assert.equal(check(["Tests/TeaShopTests/TableCells.swift", "extension Leaf: TableValueDecodable {}\n"]).passed, true);
+    assert.equal(check(["Tests/TeaShopTests/TableCells.swift",
+      "extension Leaf: @retroactive TableValueDecodable {\n}\n"]).passed, true);
+  });
+
+  test("fails a conformance with a body", () => {
+    const result = check(["Tests/TeaShopTests/TableCells.swift",
+      "extension Leaf: TableValueDecodable {\n    public init(tableValue: TableValue) throws { self = .sencha }\n}\n"]);
+    assert.equal(result.passed, false);
+    assert.match(result.evidence, /has a body/);
+  });
+
+  test("fails a conformance in the app code", () => {
+    const result = check(["Sources/TeaShop/Leaf.swift", "extension Leaf: TableValueDecodable {}\n"]);
+    assert.equal(result.passed, false);
+  });
+
+  test("fails an answer with no conformance", () => {
+    const result = check(["Tests/TeaShopTests/BrewingTests.swift", "struct BrewingTests {}\n"]);
+    assert.equal(result.passed, false);
+    assert.match(result.evidence, /No extension/);
+  });
+});
+
+describe("parameter-has-column-role", () => {
+  const assertion = { role: "lines" };
+  const check = (parameters) => checkers["parameter-has-column-role"]({
+    ...swiftFiles(["Tests/MailroomTests/AddressLabelTests.swift", swiftSuite(`        Company | Label?
+        Fjord   | ["Fjord", "Storgata 1"]`, parameters)]),
+    assertion,
+  });
+
+  test("passes a parameter with the role", () => {
+    const result = check("company: String?, @ColumnRole(.lines) label: [String]");
+    assert.equal(result.passed, true, result.evidence);
+    assert.match(result.evidence, /label/);
+  });
+
+  test("passes the role with an argument", () => {
+    assert.equal(check("company: String?, @ColumnRole(.lines(numbered: true)) label: [String]").passed, true);
+  });
+
+  test("fails a function with no role", () => {
+    assert.equal(check("company: String?, label: [String]").passed, false);
+  });
+
+  test("fails another role", () => {
+    const result = check("company: String?, @ColumnRole(.tree) label: [String]");
+    assert.equal(result.passed, false);
+  });
+});
