@@ -11,21 +11,21 @@ Use this skill before converting similar JUnit tests or adding a new TableTest.
 
 Before writing any TableTest code, verify two things:
 
-**Dependencies**: Check `pom.xml`/`build.gradle` for `org.tabletest:tabletest-junit` and a JUnit Jupiter version of 5.11 or higher. If the dependency is missing, add it:
+**Dependencies**: Check `pom.xml`/`build.gradle` for `org.tabletest:tabletest-junit` and a JUnit Jupiter version of 5.11 or higher. If the dependency is missing, add it. If its version is below the one a feature needs (see *A Row That the Code Gets Wrong*), raise it:
 
 Maven:
 ```xml
 <dependency>
     <groupId>org.tabletest</groupId>
     <artifactId>tabletest-junit</artifactId>
-    <version>1.2.3</version>
+    <version>1.3.0</version>
     <scope>test</scope>
 </dependency>
 ```
 
 Gradle:
 ```groovy
-testImplementation "org.tabletest:tabletest-junit:1.2.3"
+testImplementation "org.tabletest:tabletest-junit:1.3.0"
 ```
 
 Imports:
@@ -1481,6 +1481,37 @@ private static Class<? extends Throwable> thrownBy(Executable action) {
 Branching on the row to pick between `assertThrows` and `assertDoesNotThrow` is what this avoids: it
 puts the rule back in the method body, where the table cannot show it.
 
+### A Row That the Code Gets Wrong
+
+**A row states the result that the rule gives, also while the code gives another.** Keep the row in
+its table with the right expectation, and put `// @known-issue` with a reason on the line directly
+above it:
+
+```java
+@TableTest("""
+    Scenario          | Haemoglobin | Donation Band?
+    Below the minimum | 124         | DEFER
+    // @known-issue: DON-52, a donor at the minimum is deferred
+    At the minimum    | 125         | STANDARD
+    """)
+void placesADonorInADonationBand(int haemoglobin, DonationBand band) {
+    assertEquals(band, DonationRules.bandFor(haemoglobin));
+}
+```
+
+The row still runs. While it fails, the build stays green, and most tools show the row as skipped
+with the reason. When it passes, the test fails and asks you to remove the marker, so the team
+learns that the fix is in.
+
+- **The marker needs `tabletest-junit` 1.3.0.** An earlier release reads the line as a plain
+  comment, and the row fails the build. Where the build file names an earlier version, raise it.
+- The reason says what is wrong, with the id of the issue where there is one.
+- In a row with a value set, each value must fail. Move a value that passes to a row of its own.
+- Never write the wrong result as the expectation, leave the row out, or comment the row out.
+- Never keep the build green with `@Disabled`, an assumption, a `try` and `catch`, or a method of
+  its own for the row. The table of the rule then lacks the row, or nothing tells the team that the
+  fix is in.
+
 ### Writing Absent, Empty and Blank Values
 
 *Blank Means Absent* decides **which** of these a cell should be. This is how each is written:
@@ -1851,6 +1882,7 @@ unsure about. It answers in under a second what a `gradle test` round answers in
 - [ ] **Boxed types for absent inputs**: a column that can be blank uses `Integer`/`Long`/`Boolean`, not a primitive
 - [ ] **Correct expected values**: arithmetic in expected columns verified independently; every row's output matches the stated rules
 - [ ] **Exception column**: error/rejection tables have a `Throws?` or `Exception?` column, not hardcoded exception classes in the method body
+- [ ] **A known fault marked on its row**: a row that the code gets wrong states the right result in its own table, below `// @known-issue` with a reason, on `tabletest-junit` 1.3.0 or later; no `@Disabled`, assumption or method of its own for it
 - [ ] **@Description free of internals**: no internal formula or algorithm; a reader must not be able to recompute the expectation cells from the description alone
 - [ ] **@Description adds information**: if present, `@Description` provides context beyond what the table shows (fixed values, domain context, open questions) — not a restatement of columns or rows. Omit `@Description` if there is nothing to add.
 - [ ] **@Description uses text block**: `@Description` uses `"""` text blocks, not string concatenation with `+`

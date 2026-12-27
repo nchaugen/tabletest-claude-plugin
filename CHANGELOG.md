@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- **tabletest**: A row that the code still gets wrong stays in its table with the right result, below a `// @known-issue` comment with a reason. The build stays green, and the test fails when the fault is fixed
+- **tabletest**: The install snippets name tabletest-junit 1.3.0, the release that has the marker. The skill raises an earlier version in the build file when a table marks a known issue
+
 ## [1.15.0] - 2026-12-27
 
 ### Changed
