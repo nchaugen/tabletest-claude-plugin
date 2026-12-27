@@ -16,10 +16,10 @@ set -euo pipefail
 
 # No classifier: Maven Central publishes only the plain JAR. Asking for `:jar:shaded`
 # resolved to nothing, so the download always failed and the script silently no-opped.
-ARTIFACT="org.tabletest:tabletest-formatter-cli:1.1.2"
+ARTIFACT="org.tabletest:tabletest-formatter-cli:1.1.4"
 GROUP_PATH="org/tabletest"
 ARTIFACT_ID="tabletest-formatter-cli"
-VERSION="1.1.2"
+VERSION="1.1.4"
 
 find_formatter_jar() {
     # 1. The published artifact, in the Maven local repository

@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 
 - **tabletest**: A row that the code still gets wrong stays in its table with the right result, below a `// @known-issue` comment with a reason. The build stays green, and the test fails when the fault is fixed
 - **tabletest**: The install snippets name tabletest-junit 1.3.0, the release that has the marker. The skill raises an earlier version in the build file when a table marks a known issue
+- **tabletest**: Tables are formatted with tabletest-formatter 1.1.4 (was 1.1.2). A set keeps an element written twice, a file keeps its CRLF line endings, and a column with emoji stays aligned
 
 ## [1.15.0] - 2026-12-27
 
