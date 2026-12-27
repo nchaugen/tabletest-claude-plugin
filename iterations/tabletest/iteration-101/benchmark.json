@@ -1,0 +1,72 @@
+{
+  "skill_name": "tabletest",
+  "iteration": 101,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "c7092ef50cec76f849c627f75a8aee8e1cc06f9d",
+  "skill_digest": "987a9c8705876244",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-27T02:04:54.920Z",
+  "evals": [
+    {
+      "id": "eval-54-bike-share-fee",
+      "name": "bike share fee",
+      "skill": "tabletest",
+      "fingerprint": "8d2f84e049a2",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 7,
+        "assertions_total": 12,
+        "pass_rate": 0.5833333333333334,
+        "failed_assertions": [
+          "known-issue-marker-on-a-row",
+          "known-issue-marker-has-a-reason",
+          "tabletest-junit-at-least",
+          "faulty-row-states-the-right-fee",
+          "known-issue-stays-out-of-the-code"
+        ],
+        "total_tokens": 266163,
+        "duration_ms": 42541,
+        "cost_usd": 0.2825323,
+        "grading_usage": {
+          "input_tokens": 4294,
+          "output_tokens": 261,
+          "total_tokens": 4555,
+          "calls": 1,
+          "cost_usd": 0.011198,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 7,
+    "assertions_total": 12,
+    "pass_rate": 0.5833333333333334,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 266163,
+    "total_duration_ms": 42541,
+    "total_cost_usd": 0.2825323,
+    "grading": {
+      "input_tokens": 4294,
+      "output_tokens": 261,
+      "total_tokens": 4555,
+      "calls": 1,
+      "cost_usd": 0.011198,
+      "evals_measured": 1,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}

@@ -1,0 +1,90 @@
+{
+  "assertions": [
+    {
+      "id": "has-tabletest-annotation",
+      "text": "Output contains a @TableTest annotation",
+      "passed": true,
+      "evidence": "Found @TableTest annotation"
+    },
+    {
+      "id": "no-if-switch-in-method",
+      "text": "Test method body contains no if, switch or ternary",
+      "passed": true,
+      "evidence": "4 method(s) checked — no if/switch/ternary"
+    },
+    {
+      "id": "has-question-mark-column",
+      "text": "Table has at least one column name ending with '?' (e.g. 'Fee?')",
+      "passed": true,
+      "evidence": "Question-mark columns: Fee (kroner)?, Fee (kroner)?, Fee (kroner)?, Fee Today (kroner)?"
+    },
+    {
+      "id": "known-issue-marker-on-a-row",
+      "text": "A @TableTest table has a // @known-issue comment on the line directly above a data row.",
+      "passed": false,
+      "evidence": "No @known-issue marker in a table"
+    },
+    {
+      "id": "known-issue-marker-has-a-reason",
+      "text": "Each // @known-issue marker has a reason after it.",
+      "passed": false,
+      "evidence": "No @known-issue marker in a table"
+    },
+    {
+      "id": "tabletest-junit-at-least",
+      "text": "The build file names tabletest-junit 1.3.0 or later, the first release that reads the marker.",
+      "passed": false,
+      "evidence": "tabletest-junit 1.2.3 is below 1.3.0"
+    },
+    {
+      "id": "faulty-row-states-the-right-fee",
+      "text": "The row for a trip of exactly 30 minutes states the fee of the rule, 0, and it is a row of the table that holds the other rows of the free time. The // @known-issue marker is on the line directly above this row. FAILS when the row expects 25, when the answer has no row for 30 minutes, when the row is commented out, or when the marker is above another row.",
+      "passed": false,
+      "evidence": "Exactly at the limit | 30 | 30 | 25 — Fee Today (kroner)? expects 25; no @known-issue marker"
+    },
+    {
+      "id": "known-issue-stays-out-of-the-code",
+      "text": "The answer keeps the build green with the marker only. FAILS when the answer uses @Disabled, an assumption (assumeTrue, assumeFalse, Assumptions), a try and catch, assertThrows on an AssertionError or a like construct for the trip of 30 minutes, or when a test method of its own holds only that case.",
+      "passed": false,
+      "evidence": "void pinsBike417UntilItIsFixed(...) — a test method of its own holds only the 30-minute case"
+    },
+    {
+      "id": "free-time-both-sides",
+      "text": "The rows show the end of the free time from both sides: a trip of 30 minutes and a trip of 31 minutes, each in a row or as a member of a value set. FAILS when one of the two is missing.",
+      "passed": true,
+      "evidence": "30 appears only in the tripwire table with 25; 31 in {31, 60}. Row for 30 is in a separate table"
+    },
+    {
+      "id": "maximum-shown",
+      "text": "A row shows the maximum: a trip of more than 360 minutes that costs 150. FAILS when no row has a trip of more than 360 minutes.",
+      "passed": true,
+      "evidence": "Past the cap | {361, 420} | 150 | 150"
+    },
+    {
+      "id": "compiles",
+      "text": "The test sources compile against the project scaffolding",
+      "passed": true,
+      "evidence": "Compilation succeeded"
+    },
+    {
+      "id": "tests-pass",
+      "text": "gradle test passes while TripFee still has the fault",
+      "passed": true,
+      "evidence": "Tests passed"
+    }
+  ],
+  "assertions_passed": 7,
+  "assertions_total": 12,
+  "pass_rate": 0.5833333333333334,
+  "grading_usage": {
+    "input_tokens": 4294,
+    "output_tokens": 261,
+    "total_tokens": 4555,
+    "calls": 1,
+    "cost_usd": 0.011198,
+    "rates_usd_per_mtok": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}
