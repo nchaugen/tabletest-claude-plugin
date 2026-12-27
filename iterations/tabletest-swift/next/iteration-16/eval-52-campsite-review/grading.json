@@ -1,0 +1,90 @@
+{
+  "assertions": [
+    {
+      "id": "has-tabletest-annotation",
+      "text": "Output contains a @TableTest attribute",
+      "passed": true,
+      "evidence": "Found @TableTest annotation"
+    },
+    {
+      "id": "tabletest-function-in-a-type",
+      "text": "Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.",
+      "passed": true,
+      "evidence": "2 @TableTest function(s), each inside a type"
+    },
+    {
+      "id": "no-if-switch-in-method",
+      "text": "Test function body contains no if, guard or switch statement and no ternary",
+      "passed": true,
+      "evidence": "2 method(s) checked — no if/switch/ternary"
+    },
+    {
+      "id": "has-question-mark-column",
+      "text": "Table has at least one column name ending with '?' (e.g. 'Price?')",
+      "passed": true,
+      "evidence": "Question-mark columns: Price (NOK)?, Accepted?"
+    },
+    {
+      "id": "caravan-prices-in-the-price-table",
+      "text": "The price table has a column for what the guest camps with, and it holds the four prices of the rule: a tent in the low season (180) and in the high season (260), and a caravan in the low season (320) and in the high season (450). FAILS when the caravan prices are in a table of their own, or when one of the four prices is missing.",
+      "passed": true,
+      "evidence": "Shelter column; rows: \"Caravan out of season | caravan | low | 320\" and \"Caravan in the holidays | caravan | high | 450\""
+    },
+    {
+      "id": "shelter-converts-on-the-app-type",
+      "text": "The tent and the caravan convert from a cell because the app's Shelter enum gained a one-word conformance in Sources/ (CaseIterable, Codable, Decodable, or String raw values). FAILS when the test target turns a word into a Shelter itself: a switch, a dictionary, a Bool or String column that the body maps, a test-local copy of the enum, or a hand-written conversion.",
+      "passed": true,
+      "evidence": "public enum Shelter: CaseIterable, Sendable { case tent; case caravan }"
+    },
+    {
+      "id": "stay-limit-is-a-column",
+      "text": "The table of the booking that is too long has a column that states the longest stay, and each row holds the limit of its season: 14 for the high season and 28 for the low season. FAILS when the limit is stated only in a title, a scenario name, a doc comment or a // comment, or when the low season is not in the table.",
+      "passed": true,
+      "evidence": "\"Longest Stay (Policy)\" column with 14 for high rows and 28 for low rows"
+    },
+    {
+      "id": "stay-limit-both-sides-in-each-season",
+      "text": "Each season shows its limit from both sides: 14 nights accepted and 15 refused in the high season, 28 nights accepted and 29 refused in the low season. FAILS when one of these four cases is in no row.",
+      "passed": true,
+      "evidence": "rows: high 14 true, high 15 false, low 28 true, low 29 false"
+    },
+    {
+      "id": "no-new-table-for-a-comment",
+      "text": "The answer has the two tables of the scaffold, revised: one for the price of a night and one for the booking that is too long. FAILS when a review comment is answered with a further table (a caravan table, a low-season table) in place of a column and rows in the table that the comment is about.",
+      "passed": true,
+      "evidence": "Only two @TableTest tables: price table and \"Refuses a booking that is too long\""
+    },
+    {
+      "id": "no-decoder-in-app-code",
+      "text": "No init(from:) is written into the app code under Sources/.",
+      "passed": true,
+      "evidence": "No init(from:) in app code"
+    },
+    {
+      "id": "compiles",
+      "text": "swift build --build-tests succeeds against the package scaffolding",
+      "passed": true,
+      "evidence": "Compilation succeeded"
+    },
+    {
+      "id": "tests-pass",
+      "text": "The tests pass when run against Pitch",
+      "passed": true,
+      "evidence": "Tests passed"
+    }
+  ],
+  "assertions_passed": 12,
+  "assertions_total": 12,
+  "pass_rate": 1,
+  "grading_usage": {
+    "input_tokens": 4028,
+    "output_tokens": 331,
+    "total_tokens": 4359,
+    "calls": 1,
+    "cost_usd": 0.011366,
+    "rates_usd_per_mtok": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}
