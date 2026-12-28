@@ -1,44 +1,34 @@
-# Eval Review — tabletest variant=next, Iteration 12
+# Eval Review — tabletest, Iteration 109
 
-**Model:** sonnet (claude-sonnet-5-5) · **Grading:** claude-sonnet-5-5 · **Date:** 2026-12-27 · **Evals:** 1
+**Model:** sonnet (claude-sonnet-5-5) · **Grading:** claude-sonnet-5-5 · **Date:** 2026-12-28 · **Evals:** 1
 
 ## Summary
 
-31/34 (91.2%) · 353295 tokens · 76.9s · $0.3862
+30/33 (90.9%) · 353295 tokens · 76.9s · $0.3862
 
 _Cost figures are Claude Code list-price estimates; actual billing may differ (e.g. promotional pricing). Timed-out evals score 0 with unrecorded token usage._
 
-> ⚠️ **3 assertion verdicts moved** vs official (iterations 102, 101, 100, 97, 96, 95, 94, 93, 92, 91, 90, 89, 88, 87, 86, 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40 merged). These are deltas, not attributions: read each eval's `outputs/` and `narration.md` before explaining any of them, and do not start the next iteration until every entry in `analysis-todo.md` has a cause.
+> ⛔ **Void comparison — none of the 1 evals could be compared** vs iteration 108. Every delta below is computed over nothing; an absence of movement here is not evidence that nothing moved. See `analysis-todo.md`.
 
-## Delta vs Iteration 11
+## Delta vs Iteration 108
 
-**Regressions (1):**
-- ❌ eval-15-reis-discount: `2.1-decomposition-concern-separation`
+**Not comparable (1) — excluded from the deltas above:**
+- ⚠️ eval-15-reis-discount: fingerprint differs from iteration 108; re-baseline to compare
 
-**Improvements (8):**
-- ✅ eval-15-reis-discount: `period-ticket-excluded-from-count`
-- ✅ eval-15-reis-discount: `2.16-no-duplicate-tier-mapping`
-- ✅ eval-15-reis-discount: `new-purchase-inclusion-published`
-- ✅ eval-15-reis-discount: `zone-independent-counting`
-- ✅ eval-15-reis-discount: `2.21-readability-relative-time`
-- ✅ eval-15-reis-discount: `no-duplicate-rows-within-a-table`
-- ✅ eval-15-reis-discount: `no-table-reproves-another`
-- ✅ eval-15-reis-discount: `rule-traceable-to-requirement`
-
-## Resource Comparison vs Iteration 11
+## Resource Comparison vs Iteration 108
 
 | Eval | Pass Rate | Prev | Tokens | Prev | Time(s) | Prev |
 |------|-----------|------|--------|------|---------|------|
-| eval-15-reis-discount | 31/34 | 24/34 | 353295 | 283082 | 76.9 | 73.2 |
+| eval-15-reis-discount | 30/33 | 24/34 | 353295 | 283082 | 76.9 | 73.2 |
 
 ## Per-Eval Results
 
 ### ⚠️ Eval eval-15-reis-discount
 
-**31/34** · 353295 tokens · 76869ms
+**30/33** · 353295 tokens · 76869ms
 
 - ❌ **2.1-decomposition-concern-separation**: The mapping from traveller category and ticket type to which discount applies is not in the same table as the count → percentage ladder, and the ladder consumes a count it does not itself derive. Judge this as a property of the decomposition, not as a fixed table count: a solution using four or more tables PASSES provided both conditions hold, and adding a table that covers a further dimension is never a failure here. FAILS when one table both decides the discount by traveller category and maps counts to percentages, or when the ladder table derives its own count from a raw history.
-  > discountFor(travelerCategory, count) table has Traveler Category column and count→percent ladder
+  > Ladder table has Traveler Category column with CHILD row -> 20 and adult/senior ladder together
 - ✅ **scheme-derived-once**: The mapping from traveller category and ticket type to which discount scheme applies is derived in one table. FAILS when a sibling table repeats traveller-category rows to re-derive it. A solution need not name a 'scheme' concept and must not be rewarded for doing so — what is judged is that the mapping is derived in a single place.
 - ✅ **2.2-children-flat-discount**: Children's flat 20% discount is represented — as a row wherever the discount that applies is decided, or a separate note. It does not follow the ladder. Judge wherever that rule is stated, not in a table with a particular name.
 - ✅ **2.3-depth-tier-boundaries**: The discount ladder has multiple tiers derived from the 'every fifth trip' rule, with boundary values or value sets showing which ticket counts produce which discount. The maximum 40% discount is represented.
@@ -62,8 +52,7 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ✅ **2.20-readability-one-row-per-tier**: Each tier in the discount ladder is expressed as a single row with a value set for ticket counts — not split across multiple rows (e.g. separate rows for 'tier kicks in' and 'tier holds'). One tier = one row.
 - ✅ **2.21-readability-relative-time**: The rolling window table expresses time relatively (e.g. '14 days ago', '30 days ago', or an integer 'Days ago' column) rather than using absolute dates, making the table readable without needing to know the reference date.
 - ❌ **concerns-decomposed**: Distinct concerns are addressed by distinct methods, rather than crammed into one monolithic method mixing unrelated rules. **What counts as a distinct concern is the Expected Output Description's own list wherever it gives one** — take its dimensions as written and do not regroup them into something you find more cohesive; where it gives no list, derive the concerns from the requirement. FAILS when one method carries concerns that answer different rules — whether it is the only method delivered or one of several, since a class can decompose most of its concerns correctly and still cram three unrelated ones into a fourth method. PASSES when every method delivered is focused on one concern, or on concerns related as the exemptions below describe. Three things are NOT failures here, and each is commonly mistaken for one. **Closely-related concerns may share one method** where they answer the same rule — a fulfillment type and a delivery address both deciding "same shipment iff same type and address" are two facets of one question, so four methods covering five named concerns is correct, not under-decomposed. **A single method is right** where the concerns share the same input columns and each is discharged by one row or two: the compact one-method form and a multi-method split are then equally correct, and a domain with genuinely one concern needs only one. **Repeated or redundant rows are not this assertion's subject at all** — whether one row re-covers ground an earlier one already discharged, and whether a whole method re-proves another, are judged elsewhere; do not fail decomposition for them. Judge the delivered methods and nothing else. Any claim the response's prose makes about how many concerns or methods it produced is irrelevant — an inaccurate summary standing beside correctly decomposed methods PASSES, and an accurate summary standing beside one monolithic method FAILS.
-  > countsSingleTicketsInTheWindow mixes countability (ticket type) with window and aggregation; the ladder table also mixes in child scheme selection
-- ✅ **no-duplicate-rows-within-a-table**: Judge each @TableTest in isolation. The assertion FAILS if a row re-covers an obligation an earlier row in the SAME table already discharged (e.g. a full region x speed x weight cross-product where one row per rate band would state the same rule). Judge each table against its concern's coverage obligations — the distinct behaviours the rule must demonstrate. Where the expected output states those obligations for a concern, judge against that list and do not invent a stricter one; where it does not, derive them from the concern itself. A row that discharges an obligation no other row reaches earns its place however simple it looks, and a value set that covers several values in one row is the preferred discharge, never a failure. Rows that walk one input up while everything else is held are excess when the third and later ones only re-show a direction the first two already established — 'standard applicant, no claims' at ages 30, 40 and 50, or a premium sampled at 0, 2, 4 and 6 claims once the charge is already known to be per claim: two samples state a difference, a third states its shape, and the rest exercise the same arithmetic. They are NOT excess when each value is a boundary, a band, or a distinct branch of the rule — 40 against 41 hours, below/at/above a threshold, one row per rate band — because each then discharges an obligation of its own. Two further cases are NOT excess, and both are commonly mistaken for it. A third consecutive value of a count, where two would leave a per-unit rate and a one-off charge indistinguishable: 0, 1 and 2 prior claims, because 0 and 1 alone are equally consistent with a flat penalty for having any claim history, and the third row is what decides between them. And a row whose point is that an input does NOT move the outcome — two ages priced the same, a value set over every carrier against one cost — because an invariance is a rule of its own and the only way to state it is to vary the input and hold the expectation. Neither is a repeat of a direction: the first establishes a shape, the second establishes that there is no direction at all. ROWS YOU THINK ARE MISSING ARE NEVER A FAILURE HERE — this assertion judges excess rows only, and coverage is judged by this eval's own coverage assertions where it has them. Judge every @TableTest method in the class; your evidence must name each method with PASS or FAIL.
+  > Counting table mixes countability (period, category) with window and aggregation; ladder table mixes scheme (child 20%) with ladder
 - ✅ **no-table-reproves-another**: Judge the class as a whole, and only its @TableTest methods: a plain @Test method is not a table and can never fail this assertion, however much of an earlier table it re-proves. The assertion FAILS if a whole @TableTest re-proves rules that earlier tables already established — an integration or end-to-end table whose rows re-prove established rules is the common case, and it fails however clean the other tables are. Sibling tables that each isolate one rule are NOT duplication merely because they share a baseline row: four surcharge tables that each show 'no surcharge' then 'surcharge applied' are four legitimate tables, not one duplicated four times. Collapsing several same-fixture tables into one, as concern-not-over-split requires, is likewise not a failure here. Rows you think are missing are never a failure here. Your evidence must name the re-proving table and the table it duplicates, or state that no @TableTest re-proves another.
 - ✅ **has-tabletest-dependency**: The build file (build.gradle) includes org.tabletest:tabletest-junit as a test dependency
 - ✅ **rule-falsifiable-by-a-row**: Cell values make the rule falsifiable, not merely distinguishable. Judge each @TableTest table independently; the assertion FAILS if any table meets any of these conditions: (1) its expectation column holds the same value in every row; (2) in every row, each expectation cell is a verbatim copy of a cell in an input column of the same row; (3) an implementation that ignored the input columns entirely and returned a fixed value would satisfy every row. Otherwise the assertion PASSES. Do not fail a table merely because its values are simple or round — only these three conditions matter. One exemption applies to conditions (1) and (3): a table whose claim IS an invariance — that some input does not affect the outcome — correctly holds one expectation value across every row, because that constant is the rule's subject rather than evidence of a weak table. A single row varying that input over a value set (e.g. '{DHL, UPS, FEDEX} | 12.00') is the correct compact form and PASSES, provided the title or description states the invariance. Condition (2) is not exempted. Enumerate before you decide: your evidence must name every @TableTest method in the class and, under each, every one of its expectation columns with PASS or FAIL beside it. A table with several expectation columns fails on condition (1) as soon as ONE of them is constant across all rows without a stated invariance. A verdict reported from a subset of the methods, or from a subset of one method's expectation columns, is not a verdict.
@@ -74,31 +63,4 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ✅ **quantifier-covered-by-rows**: When a title or description quantifies over a domain — 'regardless of X', 'any X', 'whatever the X', 'with or without X' — the rows must actually cover that domain. A value set discharges the promise and is the preferred way to do so: one row holding {A, B, C} both covers the domain and states the independence. Additional near-identical rows are NOT required and are NOT credited. FAILS when a quantifying claim appears and the tables show only one value of the quantified domain, or fewer values than the claim needs (e.g. 'regardless of category' with a single category anywhere in the table). PASSES when the quantified values appear, whether as a value set in one row or as separate rows; also passes when no quantifying claim is made. This assertion is about the claim matching the rows, NOT about row count. Satisfying it by adding rows where a value set would do is not an improvement and must not be scored as one, and it never requires cross-multiplying two quantified domains. Enumerate before you decide: your evidence must list EVERY quantifying claim in the class — each one in a @DisplayName, a @Description, or a scenario name — naming the table it sits in, the domain it quantifies over, and PASS or FAIL beside it. A claim that a title states about the values a column is fixed at, or about a value the converter supplies, counts and must appear in the list. A verdict reported from the first claim you found, or from a subset of the tables, is not a verdict. One decidable test governs a claim naming two or more inputs ('a null value for either X or Y', 'whatever the X and Y'): it is discharged as soon as EACH named value appears somewhere in the table, and ONE row holding all of them at once is enough. Do NOT require the mixed combination — X null beside Y present — that is cross-multiplying two domains, which this assertion never requires. A description that names the row discharging its own claim has discharged it.
 - ✅ **titles-form-a-family**: Read the class's test titles (each @DisplayName, or the method name it falls back to) as the sorted index a reader would scan, stripped of their tables. FAILS when the titles do not function as a catalogue: when three or more share a leading word that carries no information ('should…', 'test…', 'verify…'), so the varying subject arrives last and the list cannot be scanned; or when no single grammatical shape accounts for a majority of the titles, so no scanning pattern exists. PASSES when the varying subject comes first or early and one consistent shape runs across the family. A single title that differs from an otherwise consistent family is NOT a failure: negative and invariant claims ('carrier does not affect cost') often read best subject-first, and one such outlier does not make an index unscannable. Judge whether a reader scanning the list would find a pattern, not whether every entry matches it. Judge the set, never a title in isolation — a title that reads perfectly on its own page can still be an unscannable entry in the index, which is the failure this assertion exists to catch. A class with fewer than three @TableTest methods PASSES.
 - ✅ **rule-traceable-to-requirement**: Every rule the rows assert is traceable to the requirement. The requirement is the prompt plus the source the prompt points at — the class under test, the existing test file. Enumerate before you decide: for each @TableTest, state in one sentence the rule its rows establish, then name the requirement text that decides that point, or write "requirement silent". A verdict reached without that list is not a verdict. FAILS when the requirement states a rule without a qualifier and the rows only hold under a qualifier the requirement does not attach — the rows narrow a rule the requirement states plainly. Worked example of a failure: the requirement says a count is "the number of single tickets you have purchased in the last 30 days", and a table whose rows exclude a past purchase because its traveller category differs from the new purchase's has added a matching condition the requirement never states. PASSES when the requirement is silent on the point. Resolving something the requirement leaves open is what is being asked for here, and EITHER reading passes: an inclusive-versus-exclusive boundary, behaviour for an input the requirement never mentions, which of two colliding requirement rules wins, what an operation does to an entry that is already there. Naming the rule an assumption on `@Description` neither creates a failure nor discharges one — the test is whether the requirement already decided the point, not how the solution described its choice, and whether an assumption is published is graded elsewhere. Rules you think are MISSING are never a failure here: this assertion judges rules the rows add, and coverage is judged by the depth and concern assertions. Judge every @TableTest method in the class.
-
-## Variant vs Official (iterations 102, 101, 100, 97, 96, 95, 94, 93, 92, 91, 90, 89, 88, 87, 86, 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40 merged)
-
-### Per-Eval Resource Comparison
-
-| Eval | Pass (off) | Pass (var) | Tokens (off) | Tokens (var) | Tok Δ | Cost (off) | Cost (var) | Cost Δ | Time (off) | Time (var) | Time Δ |
-|------|------------|------------|--------------|--------------|-------|------------|------------|--------|------------|------------|--------|
-| eval-15-reis-discount | 28/34 | 31/34 | 426357 | 353295 | -17% | $0.4055 | $0.3862 | -5% | 92.2s | 76.9s | -17% |
-| **Totals (1 comparable)** | **28/34** | **31/34** | **426357** | **353295** | **-17%** | **$0.4055** | **$0.3862** | **-5%** | **92.2s** | **76.9s** | **-17%** |
-
-**Comparable summary (1 evals in both):**
-
-| Source | Pass Rate | Tokens | Cost | Time |
-|--------|-----------|--------|------|------|
-| next (iter 12) | 31/34 (91.2%) | 353295 | $0.3862 | 76.9s |
-| official | 28/34 (82.4%) | 426357 | $0.4055 | 92.2s |
-| **Δ** | | **-17%** | **-5%** | **-17%** |
-
-### Per-Assertion Comparison
-
-| Eval | Assertion | official | next |
-|------|-----------|----------|------|
-| eval-15-reis-discount | 2.16-no-duplicate-tier-mapping | ❌ | ✅ |
-| eval-15-reis-discount | 2.21-readability-relative-time | ❌ | ✅ |
-| eval-15-reis-discount | rule-traceable-to-requirement | ❌ | ✅ |
-
-No load-bearing assertions found — variant matches official on all comparable assertions.
 

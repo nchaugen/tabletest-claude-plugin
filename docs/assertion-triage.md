@@ -1798,8 +1798,12 @@ over several zones, a history of old and recent purchases, and a value set for a
 passed before the change. So a list of duplicates makes the grader look for duplicates.
 
 A relation is not practical either: the stored answers write a purchase history in more than ten forms
-(dates, days, hours, strings, maps). The rule of 2026-12-27 stays: do not attribute a loss on this
-slot on eval-15.
+(dates, days, hours, strings, maps).
+
+**The slot is removed from eval-15** (the user, 2026-12-28), which goes from 34 to 33 slots. It passed in
+each live grading until the 1.16.0 check, and then it failed right answers, so it cost reruns and found no
+fault. Nothing checks eval-15 for duplicate rows now. The other evals keep the slot. The baseline
+`iteration-109` is regraded, 30/33, and no other verdict moved.
 
 The user's reading of the window rows (2026-12-28): one row at each end of the window and one on each
 side of 30 days earn their place. A lone ticket in the middle of the window does not.

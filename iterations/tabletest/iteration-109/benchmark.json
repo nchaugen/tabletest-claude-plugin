@@ -8,18 +8,18 @@
   "skill_commit": "8e38882a6b01494007b2e492ffcbc183987ab6f6",
   "skill_digest": "fe45c79c21721cff",
   "generation_auth": "subscription",
-  "timestamp": "2026-12-27T02:29:30.768Z",
+  "timestamp": "2026-12-28T01:13:38.697Z",
   "evals": [
     {
       "id": "eval-15-reis-discount",
       "name": "reis discount",
       "skill": "tabletest",
-      "fingerprint": "17f58e9115b2",
+      "fingerprint": "7b2362e80835",
       "results": {
         "model": "claude-sonnet-5-5",
-        "assertions_passed": 31,
-        "assertions_total": 34,
-        "pass_rate": 0.9117647058823529,
+        "assertions_passed": 30,
+        "assertions_total": 33,
+        "pass_rate": 0.9090909090909091,
         "failed_assertions": [
           "2.1-decomposition-concern-separation",
           "2.17-zone-irrelevance-visible",
@@ -29,11 +29,11 @@
         "duration_ms": 76869,
         "cost_usd": 0.3861702,
         "grading_usage": {
-          "input_tokens": 27147,
-          "output_tokens": 1636,
-          "total_tokens": 28783,
-          "calls": 3,
-          "cost_usd": 0.070654,
+          "input_tokens": 19398,
+          "output_tokens": 1573,
+          "total_tokens": 20971,
+          "calls": 2,
+          "cost_usd": 0.054526,
           "rates_usd_per_mtok": {
             "input": 2,
             "output": 10
@@ -43,20 +43,20 @@
     }
   ],
   "summary": {
-    "assertions_passed": 31,
-    "assertions_total": 34,
-    "pass_rate": 0.9117647058823529,
+    "assertions_passed": 30,
+    "assertions_total": 33,
+    "pass_rate": 0.9090909090909091,
     "errored_evals": [],
     "truncated_evals": [],
     "total_tokens": 353295,
     "total_duration_ms": 76869,
     "total_cost_usd": 0.3861702,
     "grading": {
-      "input_tokens": 27147,
-      "output_tokens": 1636,
-      "total_tokens": 28783,
-      "calls": 3,
-      "cost_usd": 0.070654,
+      "input_tokens": 19398,
+      "output_tokens": 1573,
+      "total_tokens": 20971,
+      "calls": 2,
+      "cost_usd": 0.054526,
       "evals_measured": 1,
       "rates_usd_per_mtok": {
         "input": 2,
