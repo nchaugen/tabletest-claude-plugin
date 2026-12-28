@@ -100,6 +100,7 @@ const {
   payColumn,
   payForRow,
   rejectionExpectationColumn,
+  statedAmounts,
   zeroRateRow,
   ageBoundaryPair,
   bandedAgePair,
@@ -789,6 +790,156 @@ describe("heldBandValue", () => {
       }
     `);
     assert.deepEqual(heldBandValue(table, hourColumns(table)), { band: null, value: 0, ambiguous: false });
+  });
+
+  test("holds nothing where every literal is zero, however many bands are missing", () => {
+    const table = tableOf(`
+      @TableTest("""
+          Scenario | Weekday Hours | Hourly Rate | Weekly Pay?
+          A week   | 40            | 10          | 400
+          """)
+      void pays(double weekdayHours, double hourlyRate, double weeklyPay) {
+          assertEquals(weeklyPay, WeeklyPay.calculate(weekdayHours, 0, 0, hourlyRate));
+      }
+    `);
+    assert.deepEqual(heldBandValue(table, hourColumns(table)), { band: null, value: 0, ambiguous: false });
+  });
+
+  test("reads a decimal constructor as the hours it holds", () => {
+    const table = tableOf(`
+      @TableTest("""
+          Scenario | Weekday Hours | Sunday Hours | Hourly Rate | Weekly Pay?
+          A week   | 40            | 0            | 10          | 480
+          """)
+      void pays(BigDecimal weekdayHours, BigDecimal sundayHours, BigDecimal hourlyRate, BigDecimal weeklyPay) {
+          assertEquals(weeklyPay, WeeklyPay.calculate(weekdayHours, sundayHours, new BigDecimal("4"), hourlyRate));
+      }
+    `);
+    assert.deepEqual(heldBandValue(table, hourColumns(table)), { band: "holiday", value: 4, ambiguous: false });
+  });
+
+  test("reads a constant of the test class, and refuses a name it cannot find", () => {
+    const source = (declaration) => `
+      ${declaration}
+      @TableTest("""
+          Scenario | Weekday Hours | Sunday Hours | Hourly Rate | Weekly Pay?
+          A week   | 40            | 0            | 10          | 400
+          """)
+      void pays(BigDecimal weekdayHours, BigDecimal sundayHours, BigDecimal hourlyRate, BigDecimal weeklyPay) {
+          assertEquals(weeklyPay, WeeklyPay.calculate(weekdayHours, sundayHours, NONE, hourlyRate));
+      }
+    `;
+    const held = (text) => {
+      const shape = answerShape(text);
+      return heldBandValue(shape.tables[0], hourColumns(shape.tables[0]), shape.source);
+    };
+    assert.equal(held(source("private static final BigDecimal NONE = BigDecimal.ZERO;")).ambiguous, false);
+    assert.equal(held(source("")).ambiguous, true);
+  });
+});
+
+describe("statedAmounts", () => {
+  const tableTest = (header, rows, signature, body = "") => `
+    @TableTest("""
+        ${header}
+${rows.map((row) => `        ${row}`).join("\n")}
+        """)
+    void states(${signature}) { ${body} }
+  `;
+  const wrongIn = (source) => statedAmounts(answerShape(source)).amounts.filter((one) => !one.right);
+  const read = (source) => {
+    const { amounts, unread } = statedAmounts(answerShape(source));
+    return { right: amounts.filter((one) => one.right).length, wrong: amounts.filter((one) => !one.right).length, unread: unread.length };
+  };
+
+  test("prices a correction in Sunday hours at double time", () => {
+    const source = payTable(["Earnings just outweigh the correction | 10 | -4 | | 20 | 40"]);
+    assert.deepEqual(read(source), { right: 1, wrong: 0, unread: 0 });
+  });
+
+  test("names a pay that is wrong by a quarter", () => {
+    const source = tableTest("Scenario | Weekday Hours | Sunday Hours | Holiday Hours | Hourly Rate | Weekly Pay?",
+      ["Every kind of hour | 45 | 8 | 4 | 15.50 | 1108.50"],
+      "BigDecimal weekdayHours, BigDecimal sundayHours, BigDecimal holidayHours, BigDecimal hourlyRate, BigDecimal weeklyPay");
+    assert.deepEqual(wrongIn(source).map((one) => [one.stated, one.expected]), [[1108.5, [1108.25]]]);
+  });
+
+  test("checks the split of weekday hours into regular and overtime hours", () => {
+    const split = (row) => tableTest("Scenario | Weekday Hours | Overtime Threshold | Regular Hours? | Overtime Hours?",
+      [row], "double weekdayHours, double overtimeThreshold, double regularHours, double overtimeHours");
+    assert.deepEqual(read(split("Half an hour past | 40.5 | 40 | 40 | 0.5")), { right: 2, wrong: 0, unread: 0 });
+    assert.deepEqual(read(split("Half an hour past | 40.5 | 40 | 40 | 5")), { right: 1, wrong: 1, unread: 0 });
+  });
+
+  test("prices hours that a map names by kind", () => {
+    const mapped = (cell, pay) => tableTest("Scenario | Hours Worked | Hourly Rate | Gross Pay?",
+      [`A week | ${cell} | 20 | ${pay}`], "PaidHours hoursWorked, BigDecimal hourlyRate, BigDecimal grossPay");
+    assert.deepEqual(read(mapped("[regular: 40, overtime: 5, sunday: 8, holiday: 4]", "1430")), { right: 1, wrong: 0, unread: 0 });
+    assert.deepEqual(read(mapped("[:]", "0")), { right: 1, wrong: 0, unread: 0 });
+    assert.deepEqual(read(mapped("[sunday: 8]", "160")), { right: 0, wrong: 1, unread: 0 });
+    assert.deepEqual(read(mapped("[training: 8]", "160")), { right: 0, wrong: 0, unread: 1 });
+  });
+
+  test("allows a band's own pay below zero, because the floor is on the total", () => {
+    const band = (pay) => tableTest("Scenario | Weekday Hours | Hourly Rate | Weekday Pay?",
+      [`A correction | -5 | 20 | ${pay}`], "double weekdayHours, double hourlyRate, double weekdayPay");
+    assert.deepEqual(read(band("-100")), { right: 1, wrong: 0, unread: 0 });
+    assert.deepEqual(read(band("0")), { right: 1, wrong: 0, unread: 0 });
+    assert.deepEqual(read(band("100")), { right: 0, wrong: 1, unread: 0 });
+  });
+
+  test("checks an overtime pay beside the total", () => {
+    const source = tableTest("Scenario | Weekday Hours | Hourly Rate | Overtime Pay? | Weekly Pay?",
+      ["An hour past | 41 | 10 | 15 | 415"], "int weekdayHours, int hourlyRate, int overtimePay, int weeklyPay");
+    assert.deepEqual(read(source), { right: 2, wrong: 0, unread: 0 });
+  });
+
+  test("adds up pay components and floors the total", () => {
+    const total = (row) => tableTest("Scenario | Weekday Pay | Premium Pay | Total Pay?",
+      [row], "double weekdayPay, double premiumPay, double totalPay");
+    assert.deepEqual(read(total("Floored | -500 | 100 | 0")), { right: 1, wrong: 0, unread: 0 });
+    assert.deepEqual(read(total("Netted | -200 | 400 | 600")), { right: 0, wrong: 1, unread: 0 });
+  });
+
+  test("prices one hours column at double time where the call says so", () => {
+    const hours = (call) => tableTest("Scenario | Hours | Hourly Rate | Pay?",
+      ["A correction | -4 | 20 | -160"], "double hours, double hourlyRate, double pay", `assertEquals(pay, ${call}(hours, hourlyRate));`);
+    assert.deepEqual(read(hours("Calculator.doubleTimePay")), { right: 1, wrong: 0, unread: 0 });
+    assert.deepEqual(read(hours("Calculator.pay")), { right: 0, wrong: 0, unread: 1 });
+  });
+
+  test("leaves a rejected row and an exception column alone", () => {
+    const source = tableTest("Scenario | Weekday Hours | Hourly Rate | Weekly Pay? | Throws?",
+      ["Zero rate | 40 | 0 | 0 | ", "Below zero | 40 | -0.01 | | java.lang.IllegalArgumentException"],
+      "int weekdayHours, BigDecimal hourlyRate, Integer weeklyPay, Class<? extends Throwable> thrown");
+    assert.deepEqual(read(source), { right: 1, wrong: 0, unread: 0 });
+  });
+
+  test("reports a row it cannot price, rather than passing over it", () => {
+    const source = tableTest("Scenario | Weekday Hours | Weekly Pay?", ["A week | 40 | 400"],
+      "Integer weekdayHours, int weeklyPay", "assertEquals(weeklyPay, WeeklyPay.calculate(weekdayHours, null, null, 10));");
+    assert.deepEqual(read(source), { right: 0, wrong: 0, unread: 1 });
+  });
+});
+
+describe("1.8-correctness-expected-values", () => {
+  const verdict = (source) => relationsFor(14).relations
+    .find((one) => one.id === "1.8-correctness-expected-values")
+    .evaluate(answerShape(source));
+
+  test("fails with the unread rows named, because a skipped row is not a right row", () => {
+    const { holds, evidence } = verdict(`
+      ${payTable(["One weekday hour | 1 | | | 10 | 10"])}
+      @TableTest("""
+          Scenario | Weekday Hours | Weekly Pay?
+          A week   | 40            | 400
+          """)
+      void paysAtAHeldRate(Integer weekdayHours, int weeklyPay) {
+          assertEquals(weeklyPay, WeeklyPay.calculate(weekdayHours, null, null, 10));
+      }
+    `);
+    assert.equal(holds, false);
+    assert.match(evidence, /NOT READ.*paysAtAHeldRate/);
   });
 });
 

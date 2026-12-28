@@ -415,13 +415,8 @@ function hourColumns(table) {
  * at double time, and the total floored at zero. Negative hours pass straight through the same
  * arithmetic, which is what lets the floor rule be exercised at all.
  */
-function payForRow({ weekday = 0, regular = 0, overtime = 0, sunday = 0, holiday = 0, rate }) {
-  const fromWeekday =
-    Math.min(weekday, OVERTIME_THRESHOLD) * rate +
-    Math.max(weekday - OVERTIME_THRESHOLD, 0) * OVERTIME_MULTIPLIER * rate;
-  const fromClassified = regular * rate + overtime * OVERTIME_MULTIPLIER * rate;
-  const doubleTime = (sunday + holiday) * DOUBLE_TIME_MULTIPLIER * rate;
-  return Math.max(fromWeekday + fromClassified + doubleTime, 0);
+function payForRow({ rate, ...hours }) {
+  return Math.max(unflooredPay(hours, rate), 0);
 }
 
 /**
@@ -471,7 +466,7 @@ function payCases(shape) {
       unresolved += table.cases.length;
       continue;
     }
-    const held = heldBandValue(table, bands);
+    const held = heldBandValue(table, bands, shape.source);
 
     for (const one of table.cases) {
       const hours = {};
@@ -503,7 +498,7 @@ function payCases(shape) {
  * hours were. Both are data. The inference only runs where exactly one band lacks a column and the
  * act call holds exactly one literal, which is the only case where the mapping is unambiguous.
  */
-function heldBandValue(table, bands) {
+function heldBandValue(table, bands, source = "") {
   const missing = ["weekday", "regular", "overtime", "sunday", "holiday"].filter((band) => {
     if (bands[band]) return false;
     // The two vocabularies stand in for each other: a table pricing classified bands is not
@@ -514,15 +509,190 @@ function heldBandValue(table, bands) {
   if (missing.length === 0) return { band: null, value: 0, ambiguous: false };
 
   const call = actCallArguments(table.body, table.params.map((param) => param.name));
-  const literals = call ? call.args.map(literalArgument).filter((value) => value !== null) : [];
-  // No literal in the act call means nothing is held, so a band with no column is simply not an
-  // input to this table and contributes nothing.
-  if (literals.length === 0) return { band: null, value: 0, ambiguous: false };
-  if (literals.length !== 1 || missing.length !== 1) return { band: null, value: 0, ambiguous: true };
+  const names = table.params.map((param) => param.name);
+  const held = call
+    ? call.args.filter((argument) => !mentionsAny(argument, names)).map((argument) => heldAmount(argument, source))
+    : [];
+  // No held amount in the act call, or only zeros, means a band with no column is simply not worked
+  // in this table and contributes nothing, whichever argument stands for which band.
+  if (held.every((value) => value === 0) && held.length !== missing.length) return { band: null, value: 0, ambiguous: false };
+  if (held.length !== 1 || missing.length !== 1) {
+    return { band: null, value: 0, ambiguous: !held.every((value) => value === 0) };
+  }
+  return held[0] === null
+    ? { band: null, value: 0, ambiguous: true }
+    : { band: missing[0], value: held[0], ambiguous: false };
+}
 
-  const literal = literals[0];
-  const value = literal === "null" ? 0 : numericValue(literal);
-  return value === null ? { band: null, value: 0, ambiguous: true } : { band: missing[0], value, ambiguous: false };
+/** Whether `argument` reads one of the table's own parameters, so that a column supplies it. */
+function mentionsAny(argument, names) {
+  return names.some((name) => new RegExp(`\\b${name}\\b`).test(argument));
+}
+
+/**
+ * The amount an argument holds for every row, or null where the source does not state it.
+ *
+ * Answers write no hours as `0`, `null`, `BigDecimal.ZERO` or a constant of the test class.
+ */
+function heldAmount(argument, source, depth = 0) {
+  const text = String(argument).trim();
+  if (text === "null") return 0;
+  const named = { "BigDecimal.ZERO": 0, "BigDecimal.ONE": 1, "BigDecimal.TEN": 10 };
+  if (text in named) return named[text];
+  const constructed = text.match(/^(?:new\s+BigDecimal|BigDecimal\.valueOf)\((.*)\)$/);
+  if (constructed) return heldAmount(constructed[1], source, depth);
+  const literal = literalArgument(text);
+  if (literal !== null) return numericValue(literal);
+  if (depth > 0 || !/^[A-Za-z_]\w*$/.test(text)) return null;
+  const declared = source.match(new RegExp(`\\b${text}\\s*=\\s*([^;\\n]+)`));
+  return declared ? heldAmount(declared[1], source, depth + 1) : null;
+}
+
+/** The hours a map cell names by kind, such as `[regular: 40, sunday: 8]`, or null. */
+function hoursByKind(cell) {
+  const inner = String(cell ?? "").trim().match(/^\[(.*)\]$/);
+  if (!inner) return null;
+  if (inner[1].trim() === ":") return {};
+  const entries = inner[1].split(",").map((entry) => {
+    const [kind, amount] = entry.split(":").map((part) => part.trim());
+    const band = ["weekday", "regular", "overtime", "sunday", "holiday"].find((one) => EVAL_14_ROLES[one].test(kind));
+    return [band, numericValue(amount)];
+  });
+  return entries.some(([band, amount]) => !band || amount === null) ? null : Object.fromEntries(entries);
+}
+
+/** Whether the table prices hours of one kind, which its call names and no column header does. */
+function pricesOneKindOfHour(table) {
+  if (hourColumns(table)) return false;
+  const call = actCallArguments(table.body, table.params.map((param) => param.name));
+  return /double|premium/i.test(call ? call.name : "");
+}
+
+/** Reads the hours one case of `table` states, as `{band: hours}`, or null where it cannot. */
+function hoursReader(table, source) {
+  const bands = hourColumns(table);
+  if (bands) {
+    const held = heldBandValue(table, bands, source);
+    if (held.ambiguous) return () => null;
+    return (one) => {
+      const hours = held.band ? { [held.band]: held.value } : {};
+      for (const [band, column] of Object.entries(bands)) {
+        if (column) hours[band] = hoursValue(one[column.header]);
+      }
+      return Object.values(hours).some((value) => value === null) ? null : hours;
+    };
+  }
+
+  const column = findInputColumn(table, /\bhours\b/i);
+  if (!column) return () => null;
+  const doubleTime = pricesOneKindOfHour(table);
+  return (one) => {
+    const byKind = hoursByKind(one[column.header]);
+    if (byKind) return byKind;
+    const hours = hoursValue(one[column.header]);
+    return doubleTime && hours !== null ? { sunday: hours } : null;
+  };
+}
+
+/** The part of a week's hours that a column pays for, by the band its header names. */
+const PAID_BANDS = [
+  { header: /overtime/i, hoursOf: (hours) => ({ overtime: classifiedHours(hours).overtime }) },
+  { header: /regular|standard|base/i, hoursOf: (hours) => ({ regular: classifiedHours(hours).regular }) },
+  { header: /weekday/i, hoursOf: (hours) => classifiedHours(hours) },
+  { header: /sunday/i, hoursOf: ({ sunday }) => ({ sunday }) },
+  { header: /holiday/i, hoursOf: ({ holiday }) => ({ holiday }) },
+  { header: /premium|double/i, hoursOf: ({ sunday, holiday }) => ({ sunday, holiday }) },
+];
+
+/** Weekday hours split at the threshold, or as the row already states them split. */
+function classifiedHours({ weekday, regular = 0, overtime = 0 }) {
+  if (weekday === undefined) return { regular, overtime };
+  return {
+    regular: Math.min(weekday, OVERTIME_THRESHOLD),
+    overtime: Math.max(weekday - OVERTIME_THRESHOLD, 0),
+  };
+}
+
+/** What `hours` pay at `rate` before the floor. */
+function unflooredPay(hours, rate) {
+  const { regular, overtime } = classifiedHours(hours);
+  const { sunday = 0, holiday = 0 } = hours;
+  return rate * (regular + overtime * OVERTIME_MULTIPLIER + (sunday + holiday) * DOUBLE_TIME_MULTIPLIER);
+}
+
+/**
+ * Computes the amounts that are right for one expectation column in one case, or null where the
+ * table does not state enough to say.
+ *
+ * A band's own pay below zero has two right amounts: the prompt floors the total, and does not say
+ * whether a component is floored too.
+ */
+function amountReader(table, column, source) {
+  const hoursOf = hoursReader(table, source);
+  const paidBand = PAID_BANDS.find((band) => band.header.test(column.header));
+
+  if (!EVAL_14_ROLES.pay.test(column.header)) {
+    if (!/hours/i.test(column.header) || !/regular|standard|base|overtime/i.test(column.header)) return () => null;
+    return (one) => {
+      const hours = hoursOf(one);
+      return hours && Object.values(paidBand.hoursOf(hours));
+    };
+  }
+
+  const rate = findInputColumn(table, EVAL_14_ROLES.rate);
+  if (rate) {
+    const isTotal = EVAL_14_ROLES.total.test(column.header) || !(paidBand || pricesOneKindOfHour(table));
+    return (one) => {
+      const hours = hoursOf(one);
+      const perHour = numericValue(one[rate.header]);
+      if (!hours || perHour === null) return null;
+      const pay = unflooredPay(isTotal || !paidBand ? hours : paidBand.hoursOf(hours), perHour);
+      return isTotal ? [Math.max(pay, 0)] : [...new Set([pay, Math.max(pay, 0)])];
+    };
+  }
+
+  const components = table.columns.filter(
+    (one) => !one.isScenario && !one.isExpectation && EVAL_14_ROLES.pay.test(one.header) && !/minimum|floor/i.test(one.header),
+  );
+  const statesHours = table.columns.some((one) => !one.isExpectation && /\bhours\b/i.test(one.header));
+  if (components.length === 0 || statesHours) return () => null;
+  return (one) => {
+    const parts = components.map((component) => numericValue(one[component.header]));
+    return parts.includes(null) ? null : [Math.max(parts.reduce((sum, part) => sum + part, 0), 0)];
+  };
+}
+
+/**
+ * Every amount the answer expects, intermediate and total, held against the prompt's rules.
+ *
+ * `amounts` holds `{method, column, scenario, stated, expected, right}`. `unread` names each amount
+ * this cannot compute, so that the caller can refuse to call it right.
+ */
+function statedAmounts(shape) {
+  const amounts = [];
+  const unread = [];
+  for (const table of shape.tables) {
+    const thrown = table.expectationColumns.find((column) => EVAL_14_ROLES.thrown.test(column.header));
+    const scenario = table.columns.find((column) => column.isScenario);
+    if (table.malformedRows > 0) unread.push({ method: table.method, column: "row", scenario: "a row of another width" });
+
+    for (const column of table.expectationColumns.filter((one) => one !== thrown)) {
+      const expectedFor = amountReader(table, column, shape.source);
+      for (const one of table.cases) {
+        if (thrown && String(one[thrown.header] ?? "").trim() !== "") continue;
+        const place = { method: table.method, column: column.header, scenario: scenario ? one[scenario.header] : "" };
+        const stated = numericValue(one[column.header]);
+        const expected = expectedFor(one);
+        if (stated === null || !expected) {
+          unread.push(place);
+          continue;
+        }
+        const right = expected.some((amount) => Math.abs(amount - stated) < PENCE);
+        amounts.push({ ...place, stated, expected, right });
+      }
+    }
+  }
+  return { amounts, unread };
 }
 
 /**
@@ -754,26 +924,20 @@ const EVAL_14_RELATIONS = [
   },
   {
     id: "1.8-correctness-expected-values",
-    label: "every stated pay is arithmetically right",
+    label: "every stated amount is arithmetically right",
     evaluate: (shape) => {
-      const { cases, unresolved } = payCases(shape);
-      const wrong = cases.filter((one) => Math.abs(one.pay - one.stated) > PENCE);
-      const note = unresolved > 0 ? ` (${unresolved} row(s) unresolved: hours or rate held in the body)` : "";
-      if (cases.length === 0) {
-        return { holds: false, evidence: `no row states a pay this could check${note}` };
-      }
-      return {
-        holds: wrong.length === 0,
-        evidence:
-          wrong.length === 0
-            ? `${cases.length} row(s) correct${note}`
-            : wrong
-                .slice(0, 4)
-                .map(
-                  (one) => `${one.method}: ${describeHours(one)} @ ${one.rate} → stated ${one.stated}, rules give ${one.pay}`,
-                )
-                .join("; ") + note,
-      };
+      const { amounts, unread } = statedAmounts(shape);
+      const wrong = amounts.filter((one) => !one.right);
+      const where = (one) => `${one.method} "${one.scenario}" ${one.column}`;
+      const evidence = [
+        `${amounts.length - wrong.length} of ${amounts.length} amount(s) right`,
+        ...wrong.slice(0, 4).map((one) => `WRONG ${where(one)}: stated ${one.stated}, rules give ${one.expected.join(" or ")}`),
+        // An unread amount fails the slot. A loss gets read, and a silent pass does not.
+        ...(unread.length > 0
+          ? [`NOT READ, so not graded: ${unread.length} amount(s), first ${where(unread[0])}. Check them by hand and extend statedAmounts`]
+          : []),
+      ].join("; ");
+      return { holds: amounts.length > 0 && wrong.length === 0 && unread.length === 0, evidence };
     },
   },
   {
@@ -4990,6 +5154,7 @@ module.exports = {
   payForRow,
   payColumn,
   rejectionExpectationColumn,
+  statedAmounts,
   zeroRateRow,
   perClaimTriple,
   policyColumns,
