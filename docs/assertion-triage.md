@@ -1765,3 +1765,41 @@ The rows at fault differ between the answers: three window rows on the inside of
 discount. The second is the shape that the skill asks for when a value set cannot hold the input.
 Do not attribute one loss on this slot on eval-15.
 
+## `1.8-correctness-expected-values` is graded by its relation — eval-14, 2026-12-28
+
+The slot is deterministic now. `statedAmounts` in `scripts/shape-relations.js` computes every amount
+that an answer states: the pay of a week, the pay of one kind of hour, the split of weekday hours, and
+a total of pay components. It reads every amount in all 24 stored answers. It agrees with the grader
+on 21 of the 23 graded answers. The other two are `iteration-106` and `iteration-107`, where the grader
+failed a right table. It finds the real error in `iteration-108` (1108.50 for 1108.25).
+
+**An amount that the relation cannot read fails the slot**, and the evidence starts with `NOT READ`.
+Check that amount by hand and teach `statedAmounts` the form. Such a fail says nothing about the answer.
+
+The stored F verdicts of `iteration-106` and `iteration-107` on this slot are wrong and are not
+regraded. Do not count them in a base rate.
+
+## A ground-truth list does not steady `no-duplicate-rows-within-a-table` — eval-15, 2026-12-28
+
+Tried: a section in the `expected_output.md` of eval-15 that names the rows that earn their place. The
+assertion text tells the grader to judge against such a list. Both drafts are reverted. Verdicts, where
+P is right for the three real answers and F is right for the planted one (`iteration-107` with one extra
+row, a lone single ticket from 360 hours ago):
+
+| Answer | Draft 1, open description | Draft 2, closed list of three duplicates |
+|---|---|---|
+| `iteration-107` | F | P P |
+| `iteration-108` | F | F F |
+| `iteration-109` | F | F F |
+| planted | F | F F |
+
+The grader named the planted row each time. It also failed rows that draft 2 allows by name: a history
+over several zones, a history of old and recent purchases, and a value set for a child. `iteration-109`
+passed before the change. So a list of duplicates makes the grader look for duplicates.
+
+A relation is not practical either: the stored answers write a purchase history in more than ten forms
+(dates, days, hours, strings, maps). The rule of 2026-12-27 stays: do not attribute a loss on this
+slot on eval-15.
+
+The user's reading of the window rows (2026-12-28): one row at each end of the window and one on each
+side of 30 days earn their place. A lone ticket in the middle of the window does not.

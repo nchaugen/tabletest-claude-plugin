@@ -38,7 +38,7 @@
     {
       "id": "1.8-correctness-expected-values",
       "text": "Expected values in intermediate and total columns are arithmetically correct for every row, consistent with the rate rules the rows state (regular 1x, overtime 1.5x, Sunday 2x, holiday 2x).",
-      "type": "llm"
+      "type": "deterministic"
     },
     {
       "id": "1.9-correctness-value-set-semantics",

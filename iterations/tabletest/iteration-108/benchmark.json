@@ -8,13 +8,13 @@
   "skill_commit": "8e38882a6b01494007b2e492ffcbc183987ab6f6",
   "skill_digest": "fe45c79c21721cff",
   "generation_auth": "subscription",
-  "timestamp": "2026-12-27T02:23:36.300Z",
+  "timestamp": "2026-12-28T01:11:30.751Z",
   "evals": [
     {
       "id": "eval-14-weekly-pay",
       "name": "weekly pay",
       "skill": "tabletest",
-      "fingerprint": "e5081ff5322d",
+      "fingerprint": "1847223c18a1",
       "results": {
         "model": "claude-sonnet-5-5",
         "assertions_passed": 19,
@@ -31,9 +31,9 @@
         "duration_ms": 53438,
         "cost_usd": 0.31586869999999995,
         "grading_usage": {
-          "input_tokens": 16342,
-          "output_tokens": 1098,
-          "total_tokens": 17440,
+          "input_tokens": 16257,
+          "output_tokens": 1115,
+          "total_tokens": 17372,
           "calls": 2,
           "cost_usd": 0.043664,
           "rates_usd_per_mtok": {
@@ -154,9 +154,9 @@
     "total_duration_ms": 329727,
     "total_cost_usd": 1.5666379,
     "grading": {
-      "input_tokens": 96823,
-      "output_tokens": 5433,
-      "total_tokens": 102256,
+      "input_tokens": 96738,
+      "output_tokens": 5450,
+      "total_tokens": 102188,
       "calls": 9,
       "cost_usd": 0.247976,
       "evals_measured": 4,

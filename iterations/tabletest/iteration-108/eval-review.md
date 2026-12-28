@@ -1,6 +1,6 @@
-# Eval Review — tabletest variant=next, Iteration 11
+# Eval Review — tabletest, Iteration 108
 
-**Model:** sonnet (claude-sonnet-5-5) · **Grading:** claude-sonnet-5-5 · **Date:** 2026-12-27 · **Evals:** 4
+**Model:** sonnet (claude-sonnet-5-5) · **Grading:** claude-sonnet-5-5 · **Date:** 2026-12-28 · **Evals:** 4
 
 ## Summary
 
@@ -8,9 +8,9 @@
 
 _Cost figures are Claude Code list-price estimates; actual billing may differ (e.g. promotional pricing). Timed-out evals score 0 with unrecorded token usage._
 
-> ⚠️ **16 assertion verdicts moved** vs official (iterations 101, 100, 97, 96, 95, 94, 93, 92, 91, 90, 89, 88, 87, 86, 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40 merged). These are deltas, not attributions: read each eval's `outputs/` and `narration.md` before explaining any of them, and do not start the next iteration until every entry in `analysis-todo.md` has a cause.
+> ⚠️ **16 assertion verdicts moved** vs iteration 107 (over 3 of 4 evals — the rest were not comparable). These are deltas, not attributions: read each eval's `outputs/` and `narration.md` before explaining any of them, and do not start the next iteration until every entry in `analysis-todo.md` has a cause.
 
-## Delta vs Iteration 10
+## Delta vs Iteration 107
 
 **Regressions (11):**
 - ❌ eval-15-reis-discount: `period-ticket-excluded-from-count`
@@ -25,16 +25,17 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ❌ eval-30-order-splitting-tt: `scenario-names-describe-conditions`
 - ❌ eval-30-order-splitting-tt: `rule-traceable-to-requirement`
 
-**Improvements (7):**
-- ✅ eval-14-weekly-pay: `concerns-decomposed`
-- ✅ eval-14-weekly-pay: `held-constants-declared`
+**Improvements (5):**
 - ✅ eval-25-convert-from-spock: `concern-not-over-split`
 - ✅ eval-25-convert-from-spock: `no-duplicate-rows-within-a-table`
 - ✅ eval-25-convert-from-spock: `row-values-traceable-to-requirement`
 - ✅ eval-30-order-splitting-tt: `held-constants-declared`
 - ✅ eval-30-order-splitting-tt: `assertion-criteria-declared`
 
-## Resource Comparison vs Iteration 10
+**Not comparable (1) — excluded from the deltas above:**
+- ⚠️ eval-14-weekly-pay: fingerprint differs from iteration 107; re-baseline to compare
+
+## Resource Comparison vs Iteration 107
 
 | Eval | Pass Rate | Prev | Tokens | Prev | Time(s) | Prev |
 |------|-----------|------|--------|------|---------|------|
@@ -57,11 +58,11 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
   > no blank cell in any Sunday or holiday hours column (declared BigDecimal)
 - ✅ **1.7-readability-scenario-names**: Scenario names describe work patterns (e.g. 'Part-time', 'Five hours overtime', 'Full Sunday shift') — not 'Test case 1' or expected outcomes.
 - ❌ **1.8-correctness-expected-values**: Expected values in intermediate and total columns are arithmetically correct for every row, consistent with the rate rules the rows state (regular 1x, overtime 1.5x, Sunday 2x, holiday 2x).
-  > 45h@15.5: 40*15.5=620 + 5*23.25=116.25 + 8*31=248 + 4*31=124 = 1108.25, not 1108.50
+  > 17 of 18 amount(s) right; WRONG paysEachKindOfHourAtItsOwnMultiple "All kinds in one week" Weekly Pay?: stated 1108.5, rules give 1108.25
 - ✅ **1.9-correctness-value-set-semantics**: Value sets are only used where all values in the set produce the same expected result (e.g. any rate × 0 = 0). Not used where results would differ. This assertion polices misuse only. An output that uses no value sets at all PASSES vacuously; the absence of a value set where one would have been possible is not a failure here.
 - ✅ **1.10-format-displayname**: @DisplayName is present on test methods, OR method names read as clear descriptive titles when converted from camelCase/snake_case.
 - ❌ **1.11-format-description**: If @Description is present, it provides context beyond what the table rows already express — such as what constitutes a pay week, the currency, rounding, or other fixed assumptions not visible in the rows. It does NOT restate the rate multipliers or the overtime threshold that the example rows already demonstrate, nor merely echo the column names. It is acceptable to omit @Description when the rows carry all the context.
-  > Descriptions state assumptions (Sunday not counting toward threshold; negative hours corrections) but one restates 'Regular weekday hours pay 1x, weekday overtime 1.5x, Sunday and holiday hours 2x'
+  > Pay table @Description: "Regular weekday hours pay 1x, weekday overtime 1.5x, Sunday and holiday hours 2x."
 - ✅ **1.12-format-annotation-order**: Annotations appear in order: @DisplayName (if present), @Description (if present), @TableTest — not any other order.
 - ✅ **1.13-format-description-textblock**: If @Description is present and the text is longer than a single short line, it uses a text block (triple-quoted string """), not string concatenation with +. Passes if @Description is absent.
 - ❌ **1.14-depth-zero-rate**: A row where the hourly rate is zero, showing that pay is zero regardless of hours worked. This is a distinct edge case from negative rate (which is rejected).
@@ -77,7 +78,7 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ✅ **concern-not-over-split**: Do not fragment a single concern across multiple @TableTest methods that share the same fixture and assertion and differ only in which one sub-rule they exercise. Two or more tables that fix the same setup (e.g. same zone and base cost) and each vary a single option or surcharge, with the same output column, should instead be one table with a column for the varying input. FAILS when two or more such same-fixture, single-sub-rule tables exist for one concern (e.g. a separate table per surcharge). PASSES when each @TableTest addresses a genuinely distinct concern with its own inputs. This is the complement of concerns-decomposed: that forbids cramming unrelated concerns into one table; this forbids scattering one concern across many. Apply two guards when judging whether tables should be collapsed. Collapsing is right when the combined table's total row count stays small — a handful, never a cross-product — and each row still makes clear which sub-rule it demonstrates, normally through its scenario name and the varying column. Where collapsing would multiply into a cross-product, or would leave rows whose purpose is no longer legible, the tables are genuinely distinct and separate methods PASS.
 - ✅ **rule-traceable-to-requirement**: Every rule the rows assert is traceable to the requirement. The requirement is the prompt plus the source the prompt points at — the class under test, the existing test file. Enumerate before you decide: for each @TableTest, state in one sentence the rule its rows establish, then name the requirement text that decides that point, or write "requirement silent". A verdict reached without that list is not a verdict. FAILS when the requirement states a rule without a qualifier and the rows only hold under a qualifier the requirement does not attach — the rows narrow a rule the requirement states plainly. Worked example of a failure: the requirement says a count is "the number of single tickets you have purchased in the last 30 days", and a table whose rows exclude a past purchase because its traveller category differs from the new purchase's has added a matching condition the requirement never states. PASSES when the requirement is silent on the point. Resolving something the requirement leaves open is what is being asked for here, and EITHER reading passes: an inclusive-versus-exclusive boundary, behaviour for an input the requirement never mentions, which of two colliding requirement rules wins, what an operation does to an entry that is already there. Naming the rule an assumption on `@Description` neither creates a failure nor discharges one — the test is whether the requirement already decided the point, not how the solution described its choice, and whether an assumption is published is graded elsewhere. Rules you think are MISSING are never a failure here: this assertion judges rules the rows add, and coverage is judged by the depth and concern assertions. Judge every @TableTest method in the class.
 - ❌ **factor-legible-in-a-row**: Each rate, multiplier or percentage the tables assert is readable from the rows without the reader doing arithmetic. IN SCOPE: an expectation column holding a quantity that a factor was applied to — pay for hours worked, a price after a discount. OUT OF SCOPE and never a failure: an expectation that IS the factor (a 'Discount %?' or 'Bonus %?' column), a classification, a decision, a collection, or a message; and any table asserting no factor at all. A factor is displayed in either of two ways, and one suffices: (1) a single row at unit scale against a round base, so the expectation exhibits the factor directly — one Sunday hour at a rate of 10 paying 20 shows double time, a 20% coupon on a 20.00 subtotal leaving 16.00 shows the percentage; or (2) two rows differing in exactly one input, where the difference between their expectations is the factor — 40 hours paying 400 beside 41 hours paying 415 shows the overtime hour is worth 15 against a base rate of 10. Route (2) is what an operation that cannot isolate a factor requires: where reaching a band needs other inputs to be non-zero, the adjacent pair is the only honest display and is fully sufficient. The remaining rows may carry whatever realistic values the domain wants; this asks for one legible display per factor, never that every value be round. FAILS only when a factor is recoverable by neither route — no unit-scale row and no one-input pair — so the reader must divide or subtract multi-digit numbers that no adjacent row relates. Enumerate before you decide: your evidence must name each factor the tables assert and the row or row-pair that displays it, or say which factor neither displays.
-  > Rate 20 throughout: 40h→800, 50h→1100 (not one-input pair of 1h); Sunday 8→320; no unit-scale row
+  > Rate 20 pay table: 'Sunday hours only | 0 | 8 | 0 | 20 | 320' and 'Weekday past threshold | 50 | 20 | 1100'. No unit-scale row; 8 hours @20 = 320 requires arithmetic. 40->800 and 50->1100 not adjacent single-input pair; 1.5x not isolated.
 
 ### ⚠️ Eval eval-15-reis-discount
 
@@ -199,71 +200,4 @@ _Cost figures are Claude Code list-price estimates; actual billing may differ (e
 - ✅ **titles-form-a-family**: Read the class's test titles (each @DisplayName, or the method name it falls back to) as the sorted index a reader would scan, stripped of their tables. FAILS when the titles do not function as a catalogue: when three or more share a leading word that carries no information ('should…', 'test…', 'verify…'), so the varying subject arrives last and the list cannot be scanned; or when no single grammatical shape accounts for a majority of the titles, so no scanning pattern exists. PASSES when the varying subject comes first or early and one consistent shape runs across the family. A single title that differs from an otherwise consistent family is NOT a failure: negative and invariant claims ('carrier does not affect cost') often read best subject-first, and one such outlier does not make an index unscannable. Judge whether a reader scanning the list would find a pattern, not whether every entry matches it. Judge the set, never a title in isolation — a title that reads perfectly on its own page can still be an unscannable entry in the index, which is the failure this assertion exists to catch. A class with fewer than three @TableTest methods PASSES.
 - ❌ **rule-traceable-to-requirement**: Every rule the rows assert is traceable to the requirement. The requirement is the prompt plus the source the prompt points at — the class under test, the existing test file. Enumerate before you decide: for each @TableTest, state in one sentence the rule its rows establish, then name the requirement text that decides that point, or write "requirement silent". A verdict reached without that list is not a verdict. FAILS when the requirement states a rule without a qualifier and the rows only hold under a qualifier the requirement does not attach — the rows narrow a rule the requirement states plainly. Worked example of a failure: the requirement says a count is "the number of single tickets you have purchased in the last 30 days", and a table whose rows exclude a past purchase because its traveller category differs from the new purchase's has added a matching condition the requirement never states. PASSES when the requirement is silent on the point. Resolving something the requirement leaves open is what is being asked for here, and EITHER reading passes: an inclusive-versus-exclusive boundary, behaviour for an input the requirement never mentions, which of two colliding requirement rules wins, what an operation does to an entry that is already there. Naming the rule an assumption on `@Description` neither creates a failure nor discharges one — the test is whether the requirement already decided the point, not how the solution described its choice, and whether an assumption is published is graded elsewhere. Rules you think are MISSING are never a failure here: this assertion judges rules the rows add, and coverage is judged by the depth and concern assertions. Judge every @TableTest method in the class.
   > Row 'Pickup at the delivery address' asserts {{kettle},{tent}} though pickup address handling is an invented rule
-
-## Variant vs Official (iterations 101, 100, 97, 96, 95, 94, 93, 92, 91, 90, 89, 88, 87, 86, 85, 84, 83, 82, 81, 80, 79, 78, 77, 76, 75, 74, 73, 72, 71, 70, 69, 68, 67, 66, 65, 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40 merged)
-
-### Per-Eval Resource Comparison
-
-| Eval | Pass (off) | Pass (var) | Tokens (off) | Tokens (var) | Tok Δ | Cost (off) | Cost (var) | Cost Δ | Time (off) | Time (var) | Time Δ |
-|------|------------|------------|--------------|--------------|-------|------------|------------|--------|------------|------------|--------|
-| eval-14-weekly-pay | 19/24 | 19/24 | 415491 | 280372 | -33% | $0.3827 | $0.3159 | -17% | 79.8s | 53.4s | -33% |
-| eval-15-reis-discount | 29/34 | 24/34 | 211671 | 283082 | +34% | $0.3303 | $0.3522 | +7% | 65.3s | 73.2s | +12% |
-| eval-25-convert-from-spock | 26/28 | 26/28 | 421350 | 500058 | +19% | $0.3888 | $0.4240 | +9% | 92.1s | 87.9s | -5% |
-| eval-30-order-splitting-tt | 25/28 | 24/28 | 507761 | 400834 | -21% | $0.4462 | $0.4745 | +6% | 106.4s | 115.2s | +8% |
-| **Totals (4 comparable)** | **99/114** | **93/114** | **1556273** | **1464346** | **-6%** | **$1.5480** | **$1.5666** | **+1%** | **343.5s** | **329.7s** | **-4%** |
-
-**Comparable summary (4 evals in both):**
-
-| Source | Pass Rate | Tokens | Cost | Time |
-|--------|-----------|--------|------|------|
-| next (iter 11) | 93/114 (81.6%) | 1464346 | $1.5666 | 329.7s |
-| official | 99/114 (86.8%) | 1556273 | $1.5480 | 343.5s |
-| **Δ** | | **-6%** | **+1%** | **-4%** |
-
-### Per-Assertion Comparison
-
-| Eval | Assertion | official | next |
-|------|-----------|----------|------|
-| eval-14-weekly-pay | 1.8-correctness-expected-values | ✅ | ❌ |
-| eval-14-weekly-pay | 1.11-format-description | ✅ | ❌ |
-| eval-14-weekly-pay | no-duplicate-rows-within-a-table | ❌ | ✅ |
-| eval-14-weekly-pay | rule-traceable-to-requirement | ❌ | ✅ |
-| eval-15-reis-discount | period-ticket-excluded-from-count | ✅ | ❌ |
-| eval-15-reis-discount | count-derived-from-raw-history | ❌ | ✅ |
-| eval-15-reis-discount | zone-independent-counting | ✅ | ❌ |
-| eval-15-reis-discount | 2.21-readability-relative-time | ✅ | ❌ |
-| eval-15-reis-discount | concerns-decomposed | ✅ | ❌ |
-| eval-15-reis-discount | no-duplicate-rows-within-a-table | ✅ | ❌ |
-| eval-15-reis-discount | no-table-reproves-another | ✅ | ❌ |
-| eval-30-order-splitting-tt | row-kills-a-wrong-implementation | ✅ | ❌ |
-| eval-30-order-splitting-tt | concern-companion-products | ❌ | ✅ |
-| eval-30-order-splitting-tt | scenario-names-describe-conditions | ✅ | ❌ |
-| eval-30-order-splitting-tt | held-constants-declared | ❌ | ✅ |
-| eval-30-order-splitting-tt | rule-traceable-to-requirement | ✅ | ❌ |
-
-### Load-Bearing Assertions
-
-Assertions that pass with official skill but fail with next variant:
-
-- eval-14-weekly-pay: `1.8-correctness-expected-values`
-- eval-14-weekly-pay: `1.11-format-description`
-- eval-15-reis-discount: `period-ticket-excluded-from-count`
-- eval-15-reis-discount: `zone-independent-counting`
-- eval-15-reis-discount: `2.21-readability-relative-time`
-- eval-15-reis-discount: `concerns-decomposed`
-- eval-15-reis-discount: `no-duplicate-rows-within-a-table`
-- eval-15-reis-discount: `no-table-reproves-another`
-- eval-30-order-splitting-tt: `row-kills-a-wrong-implementation`
-- eval-30-order-splitting-tt: `scenario-names-describe-conditions`
-- eval-30-order-splitting-tt: `rule-traceable-to-requirement`
-
-### Attention Needed
-
-Evals with failed assertions or disproportionate resource usage (>2x official):
-
-| Eval | Issue | Details |
-|------|-------|---------|
-| eval-14-weekly-pay | Failed assertions | `1.8-correctness-expected-values`, `1.11-format-description` |
-| eval-15-reis-discount | Failed assertions | `period-ticket-excluded-from-count`, `zone-independent-counting`, `2.21-readability-relative-time`, `concerns-decomposed`, `no-duplicate-rows-within-a-table`, `no-table-reproves-another` |
-| eval-30-order-splitting-tt | Failed assertions | `row-kills-a-wrong-implementation`, `scenario-names-describe-conditions`, `rule-traceable-to-requirement` |
 
