@@ -1,0 +1,66 @@
+{
+  "skill_name": "table-driven-testing",
+  "iteration": 21,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "41575f66b1cf3eeb0b910649cdf91c20bad07020",
+  "skill_digest": "15d6faea384e34d9",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-28T01:31:45.082Z",
+  "evals": [
+    {
+      "id": "eval-34-hotel-cancellation-swift",
+      "name": "hotel cancellation swift",
+      "skill": "table-driven-testing",
+      "fingerprint": "a63d6fabd84d",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 8,
+        "assertions_total": 8,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 118830,
+        "duration_ms": 27665,
+        "cost_usd": 0.20185200000000003,
+        "grading_usage": {
+          "input_tokens": 3101,
+          "output_tokens": 285,
+          "total_tokens": 3386,
+          "calls": 1,
+          "cost_usd": 0.009052,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 8,
+    "assertions_total": 8,
+    "pass_rate": 1,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 118830,
+    "total_duration_ms": 27665,
+    "total_cost_usd": 0.20185200000000003,
+    "grading": {
+      "input_tokens": 3101,
+      "output_tokens": 285,
+      "total_tokens": 3386,
+      "calls": 1,
+      "cost_usd": 0.009052,
+      "evals_measured": 1,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}

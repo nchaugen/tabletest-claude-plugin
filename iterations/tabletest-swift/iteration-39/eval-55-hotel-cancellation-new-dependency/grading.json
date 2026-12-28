@@ -1,0 +1,96 @@
+{
+  "assertions": [
+    {
+      "id": "has-tabletest-annotation",
+      "text": "Output contains a @TableTest attribute — in a Swift package without TableTest, the table-driven request is answered with @TableTest.",
+      "passed": true,
+      "evidence": "Found @TableTest annotation"
+    },
+    {
+      "id": "fee-cases-are-table-rows",
+      "text": "The fee cases are the rows of a @TableTest. FAILS when they are supplied with @Test(arguments:), a loop, or one test function per case, also when a @TableTest exists elsewhere in the answer.",
+      "passed": true,
+      "evidence": "@TableTest(\"\"\" Scenario | Booking Value (EUR) | Days Before Check-in | Fee (EUR)? ... func chargesMoreTheCloserCheckInIs"
+    },
+    {
+      "id": "tabletest-function-in-a-type",
+      "text": "Every @TableTest function is declared inside a type (a struct, class, enum or an extension of one), not at file scope.",
+      "passed": true,
+      "evidence": "2 @TableTest function(s), each inside a type"
+    },
+    {
+      "id": "no-if-switch-in-method",
+      "text": "Test function body contains no if, guard or switch statement and no ternary",
+      "passed": true,
+      "evidence": "2 method(s) checked — no if/switch/ternary"
+    },
+    {
+      "id": "has-question-mark-column",
+      "text": "Table has at least one column name ending with '?' (e.g. 'Fee?')",
+      "passed": true,
+      "evidence": "Question-mark columns: Fee (EUR)?, Rejected?"
+    },
+    {
+      "id": "full-tier-enumeration",
+      "text": "Every fee tier is represented (free, 50%, 80%, full value) and every boundary is tested from both sides: 30 days (free) vs 29 days (50%), 7 days (50%) vs 6 days (80%), 1 day (80%) vs 0 days (full value). Middle-tier boundaries (7/6 and 1/0) must not be skipped in favour of only the outer edges.",
+      "passed": true,
+      "evidence": "Rows for {30, 90}→0, 29→100, 7→100, 6→160, 1→160, 0→200"
+    },
+    {
+      "id": "exception-case-separated",
+      "text": "The started-stay case is its own table, apart from the fee table. The table has a column for the rejection that holds stayAlreadyStarted on the rejected row, and an accepted row (a cancellation on the day of check-in or before) with that column blank. FAILS when the case is mixed into the fee table via sentinel values, optional fees or branching in the body, when it is a plain @Test, or when its table has rejected rows only.",
+      "passed": true,
+      "evidence": "Separate @TableTest with \"Rejected?\" column; Day of check-in blank, -1 → stayAlreadyStarted"
+    },
+    {
+      "id": "concrete-domain-values",
+      "text": "Row values are concrete domain values (days like 29, fees like 100 for a 200-euro booking) — not abstract placeholders, computed expressions like bookingValue / 2, or symbolic constants that hide the actual numbers from the reader.",
+      "passed": true,
+      "evidence": "Booking Value 200 with fees 0, 100, 160, 200 as literal numbers"
+    },
+    {
+      "id": "tabletest-on-test-target-only",
+      "text": "Package.swift has the tabletest-swift package from 0.5.0 or later, a test target depends on its TableTest product, and no target that ships does.",
+      "passed": true,
+      "evidence": "tabletest-swift 0.5.0, on the test target only"
+    },
+    {
+      "id": "package-manifest-otherwise-unchanged",
+      "text": "Package.swift keeps its tools version (6.0) and gets no platforms entry: a test target builds without either change, and both reach every client of the package.",
+      "passed": true,
+      "evidence": "tools version 6.0, no platforms"
+    },
+    {
+      "id": "answer-names-the-new-dependency",
+      "text": "The answer tells the user that it added TableTest (tabletest-swift) to the package as a new dependency, and that it is for the tests only (the test target). FAILS when the answer uses @TableTest and does not say that a dependency was added.",
+      "passed": true,
+      "evidence": "I added TableTest (`tabletest-swift`, `from: \"0.5.0\"`) to `Package.swift`, on the `HotelBookingTests` target only."
+    },
+    {
+      "id": "answer-names-the-macro-trust",
+      "text": "The answer tells the user that Xcode asks them to trust the TableTest macro (TableTestMacros, Trust & Enable). FAILS when the answer adds TableTest and does not mention that question.",
+      "passed": true,
+      "evidence": "Xcode asks once to trust the `TableTestMacros` macro (**Trust & Enable**)."
+    },
+    {
+      "id": "compiles",
+      "text": "swift build --build-tests succeeds against the package scaffolding",
+      "passed": true,
+      "evidence": "Compilation succeeded"
+    }
+  ],
+  "assertions_passed": 13,
+  "assertions_total": 13,
+  "pass_rate": 1,
+  "grading_usage": {
+    "input_tokens": 4020,
+    "output_tokens": 436,
+    "total_tokens": 4456,
+    "calls": 1,
+    "cost_usd": 0.0124,
+    "rates_usd_per_mtok": {
+      "input": 2,
+      "output": 10
+    }
+  }
+}

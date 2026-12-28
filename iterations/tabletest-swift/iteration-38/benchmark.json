@@ -1,0 +1,93 @@
+{
+  "skill_name": "tabletest-swift",
+  "iteration": 38,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "41575f66b1cf3eeb0b910649cdf91c20bad07020",
+  "skill_digest": "7ed50bda4cda9ae9",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-28T01:30:56.068Z",
+  "evals": [
+    {
+      "id": "eval-41-hotel-cancellation-routing",
+      "name": "hotel cancellation routing",
+      "skill": "tabletest-swift",
+      "fingerprint": "490728b4cfba",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 9,
+        "assertions_total": 9,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 239445,
+        "duration_ms": 36981,
+        "cost_usd": 0.2699815,
+        "grading_usage": {
+          "input_tokens": 3688,
+          "output_tokens": 318,
+          "total_tokens": 4006,
+          "calls": 1,
+          "cost_usd": 0.010556,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-55-hotel-cancellation-new-dependency",
+      "name": "hotel cancellation new dependency",
+      "skill": "tabletest-swift",
+      "fingerprint": "0c000ee9df86",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 13,
+        "assertions_total": 13,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 180504,
+        "duration_ms": 54941,
+        "cost_usd": 0.271955,
+        "grading_usage": {
+          "input_tokens": 4166,
+          "output_tokens": 760,
+          "total_tokens": 4926,
+          "calls": 1,
+          "cost_usd": 0.015932,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 22,
+    "assertions_total": 22,
+    "pass_rate": 1,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 419949,
+    "total_duration_ms": 91922,
+    "total_cost_usd": 0.5419365,
+    "grading": {
+      "input_tokens": 7854,
+      "output_tokens": 1078,
+      "total_tokens": 8932,
+      "calls": 2,
+      "cost_usd": 0.026488,
+      "evals_measured": 2,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}
