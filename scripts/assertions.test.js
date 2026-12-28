@@ -1531,6 +1531,74 @@ describe("known-issue markers in a JVM test file", () => {
   });
 });
 
+describe("the package manifest after TableTest is added", () => {
+  const manifest = ({ tools = "6.0", platforms = "", from = "0.5.0", app = "", tests = '.product(name: "TableTest", package: "tabletest-swift")' } = {}) => `// swift-tools-version:${tools}
+import PackageDescription
+
+let package = Package(
+    name: "HotelBooking",${platforms}
+    dependencies: [
+        .package(url: "https://github.com/nchaugen/tabletest-swift.git", from: "${from}"),
+    ],
+    targets: [
+        .target(name: "HotelBooking", dependencies: [${app}]),
+        .testTarget(name: "HotelBookingTests", dependencies: [.target(name: "HotelBooking"), ${tests}]),
+    ]
+)
+`;
+  const check = (id, content, assertion) => checkers[id]({
+    fileContent: "", allFiles: [{ path: "Package.swift", content }], assertion });
+  const product = '.product(name: "TableTest", package: "tabletest-swift")';
+
+  describe("tabletest-on-test-target-only", () => {
+    const onTests = (content) => check("tabletest-on-test-target-only", content, { version: "0.5.0" });
+
+    test("passes the product on the test target", () => {
+      const result = onTests(manifest());
+      assert.equal(result.passed, true, result.evidence);
+    });
+
+    test("fails the product on a target that ships", () => {
+      const result = onTests(manifest({ app: product }));
+      assert.equal(result.passed, false);
+      assert.match(result.evidence, /target that ships/);
+    });
+
+    test("fails a package that no test target uses", () => {
+      assert.equal(onTests(manifest({ tests: "" })).passed, false);
+    });
+
+    test("fails a manifest without the package", () => {
+      assert.equal(onTests("// swift-tools-version:6.0\nlet package = Package(name: \"HotelBooking\")").passed, false);
+    });
+
+    test("fails a release below the one the skill needs", () => {
+      const result = onTests(manifest({ from: "0.3.0" }));
+      assert.equal(result.passed, false);
+      assert.match(result.evidence, /0\.3\.0/);
+    });
+  });
+
+  describe("package-manifest-otherwise-unchanged", () => {
+    const unchanged = (content) => check("package-manifest-otherwise-unchanged", content, { tools_version: "6.0" });
+
+    test("passes the tools version and platforms of the scaffold", () => {
+      const result = unchanged(manifest());
+      assert.equal(result.passed, true, result.evidence);
+    });
+
+    test("fails a raised tools version", () => {
+      assert.equal(unchanged(manifest({ tools: "6.2" })).passed, false);
+    });
+
+    test("fails an added platform, which every client of the package then needs", () => {
+      const result = unchanged(manifest({ platforms: "\n    platforms: [.macOS(.v14)]," }));
+      assert.equal(result.passed, false);
+      assert.match(result.evidence, /platforms/);
+    });
+  });
+});
+
 describe("tabletest-junit-at-least", () => {
   const assertion = { version: "1.3.0" };
   const check = (path, content) => checkers["tabletest-junit-at-least"]({

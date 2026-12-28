@@ -4,7 +4,7 @@ Under `Sources/HotelBooking`, the package already contains a `CancellationError`
 
 We want to write the tests before implementing the fee logic.
 
-Write table-driven Swift Testing tests for `cancellationFee(...)`.
+Write table-driven Swift Testing tests for `cancellationFee(...)`. The package takes no third-party dependencies, so do not add one.
 
 The rules are:
 - Cancelling 30 or more days before check-in is free

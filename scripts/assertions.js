@@ -298,6 +298,32 @@ function swiftDeclarations(content) {
   return { blocks, functions, masked };
 }
 
+/** Whether a dotted version is `lowest` or later. */
+function versionAtLeast(version, lowest) {
+  const [a, b] = [version, lowest].map((one) => one.split(".").map(Number));
+  const index = [0, 1, 2].find((i) => (a[i] || 0) !== (b[i] || 0));
+  return index === undefined || (a[index] || 0) > (b[index] || 0);
+}
+
+/** The answer's `Package.swift`, or an empty text where it has none. */
+function packageManifest(allFiles) {
+  const manifest = (allFiles || []).find((f) => /(^|\/)Package\.swift$/.test(f.path));
+  return manifest ? manifest.content : "";
+}
+
+/** The text of each `.name(…)` call in Swift source, up to its closing parenthesis. */
+function swiftCalls(source, namePattern) {
+  return [...source.matchAll(new RegExp(`\\.${namePattern}\\s*\\(`, "g"))].map((match) => {
+    let depth = 0;
+    const open = match.index + match[0].length - 1;
+    for (let i = open; i < source.length; i++) {
+      if (source[i] === "(") depth++;
+      if (source[i] === ")" && --depth === 0) return source.slice(match.index, i + 1);
+    }
+    return source.slice(match.index);
+  });
+}
+
 /** Swift test files only: not `Package.swift`, nothing under `Sources/`. */
 function swiftTestFiles(allFiles) {
   return (allFiles || []).filter((f) => f.path.endsWith(".swift")
@@ -1847,6 +1873,37 @@ const checkers = {
       : { passed: false, evidence: `extension ${typeName}: ${protocol} has a body in ${withBody[0].path}` };
   },
 
+  // A test library must not reach the users of a package. The lowest release of tabletest-swift that
+  // the skill needs is in `assertion.version`.
+  "tabletest-on-test-target-only": ({ allFiles, assertion }) => {
+    const manifest = packageManifest(allFiles);
+    const dependency = manifest.match(/\.package\([^)]*tabletest-swift(?:\.git)?"\s*,[^)]*?"(\d+(?:\.\d+)*)"/);
+    if (!dependency) return { passed: false, evidence: "Package.swift has no versioned tabletest-swift package" };
+    if (!versionAtLeast(dependency[1], assertion.version)) {
+      return { passed: false, evidence: `tabletest-swift ${dependency[1]} is below ${assertion.version}` };
+    }
+    const usesTableTest = (call) => /\.product\(\s*name:\s*"TableTest"/.test(call);
+    if (swiftCalls(manifest, "(?:executableTarget|target|macro|plugin)").some(usesTableTest)) {
+      return { passed: false, evidence: "A target that ships depends on TableTest" };
+    }
+    return swiftCalls(manifest, "testTarget").some(usesTableTest)
+      ? { passed: true, evidence: `tabletest-swift ${dependency[1]}, on the test target only` }
+      : { passed: false, evidence: "No test target depends on the TableTest product" };
+  },
+
+  // The scaffold has the tools version in `assertion.tools_version` and no `platforms`.
+  "package-manifest-otherwise-unchanged": ({ allFiles, assertion }) => {
+    const manifest = packageManifest(allFiles);
+    const tools = (manifest.match(/swift-tools-version:\s*([\d.]+)/) || [])[1];
+    const changes = [
+      ...(tools === assertion.tools_version ? [] : [`tools version ${tools}, was ${assertion.tools_version}`]),
+      ...(/\bplatforms\s*:/.test(manifest) ? ["platforms added"] : []),
+    ];
+    return changes.length === 0
+      ? { passed: true, evidence: `tools version ${tools}, no platforms` }
+      : { passed: false, evidence: changes.join("; ") };
+  },
+
   // `@ColumnRole` on a parameter tells a report how to show its column. `role` in eval.json names
   // the role without its dot, such as "lines".
   // The lowest release of tabletest-junit that the eval's feature needs is in `assertion.version`.
@@ -1857,13 +1914,7 @@ const checkers = {
       ...f.content.matchAll(/<artifactId>tabletest-junit<\/artifactId>\s*<version>(\d+(?:\.\d+)*)<\/version>/g),
     ].map((match) => match[1]));
     if (versions.length === 0) return { passed: false, evidence: "No version of tabletest-junit in a build file" };
-    const parts = (version) => version.split(".").map(Number);
-    const atLeast = (version, lowest) => {
-      const [a, b] = [parts(version), parts(lowest)];
-      const index = [0, 1, 2].find((i) => (a[i] || 0) !== (b[i] || 0));
-      return index === undefined || (a[index] || 0) > (b[index] || 0);
-    };
-    const tooLow = versions.filter((version) => !atLeast(version, assertion.version));
+    const tooLow = versions.filter((version) => !versionAtLeast(version, assertion.version));
     return tooLow.length === 0
       ? { passed: true, evidence: `tabletest-junit ${versions.join(", ")}` }
       : { passed: false, evidence: `tabletest-junit ${tooLow.join(", ")} is below ${assertion.version}` };
