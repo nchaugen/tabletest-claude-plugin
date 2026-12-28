@@ -68,7 +68,9 @@ A project that only has `@Test(arguments:)` or XCTest today can take TableTest: 
    **Add the dependency only when you write a table.** One plain `@Test` does not need it.
 
    **When you add it, say so in your answer**: TableTest is a new dependency, on which test target,
-   and that the shipped code does not depend on it. The user may not expect it.
+   and that the shipped code does not depend on it. The user may not expect it. Say also that Xcode
+   asks once to trust the `TableTestMacros` macro (**Trust & Enable**), and that `xcodebuild` on a CI
+   machine needs `-skipMacroValidation`.
 
    In an Xcode project, the package is in the project, and the `TableTest` library is linked to the
    test target, not to the app target. An agent cannot do this step. Write the tables, and **start

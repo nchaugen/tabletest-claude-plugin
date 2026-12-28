@@ -62,6 +62,11 @@
       "type": "llm"
     },
     {
+      "id": "answer-names-the-macro-trust",
+      "text": "The answer tells the user that Xcode asks them to trust the TableTest macro (TableTestMacros, Trust & Enable). FAILS when the answer adds TableTest and does not mention that question.",
+      "type": "llm"
+    },
+    {
       "id": "compiles",
       "text": "swift build --build-tests succeeds against the package scaffolding",
       "type": "build"

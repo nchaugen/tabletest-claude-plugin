@@ -8,7 +8,8 @@ unimplemented, so the tests compile and fail.
 `Package.swift` gets the `tabletest-swift` package, from 0.5.0 or later, and the test target gets the
 `TableTest` product. The library target does not. Nothing else in the file changes: a test target
 builds with the tools version and the platforms that the package has, and a higher platform would reach
-each client of the package. The answer says that TableTest is a new dependency, for the tests only.
+each client of the package. The answer says that TableTest is a new dependency, for the tests only,
+and that Xcode asks once to trust its macro. `swift build` and `swift test` do not ask.
 
 ## The fee table
 
