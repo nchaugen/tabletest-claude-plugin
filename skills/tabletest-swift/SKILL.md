@@ -1,12 +1,12 @@
 ---
 name: tabletest-swift
-description: Use when writing or converting tests in a Swift project whose test target already depends on TableTest (tabletest-swift) — a Package.swift with the tabletest-swift package, or a test file that imports TableTest — or when the user asks to use TableTest in a Swift project. Trigger whenever the user wants several scenarios of one behaviour tested, asks for table-driven or parameterised tests, wants @Test(arguments:) or repetitive @Test functions converted into tables, or asks for tests of a feature — even if they do not say "TableTest". A @TableTest is a Swift Testing test, so a request for "Swift Testing", "table-driven" or "parameterised" tests in such a project belongs here. Also use for questions about @TableTest syntax, cell values, value sets or type conversion in Swift. Do not use for a Swift project without TableTest when the user does not ask for it (use table-driven-testing) or for Java and Kotlin (use tabletest).
+description: Use when writing or converting tests in any Swift project — a Swift package or an Xcode project, whether or not it has TableTest (tabletest-swift) yet; the skill adds TableTest to the test target. Trigger whenever the user wants several scenarios of one behaviour tested, asks for table-driven or parameterised tests, wants @Test(arguments:), repetitive @Test functions or XCTest methods converted into tables, or asks for tests of a feature — even if they do not say "TableTest". A @TableTest is a Swift Testing test, so a request for "Swift Testing", "table-driven" or "parameterised" tests in Swift belongs here. Also use for questions about @TableTest syntax, cell values, value sets or type conversion in Swift. Do not use for a Swift project that has no TableTest and cannot take it — the user or the project rules out new dependencies, or Swift is older than 6.2 (use table-driven-testing) — or for Java and Kotlin (use tabletest).
 ---
 
 # TableTest for Swift Skill
 
-Use this skill before you write or convert Swift tests in a project that depends on TableTest.
-A `@TableTest` function runs once for each row of a plain-text table, as Swift Testing tests.
+Use this skill before you write or convert tests in a Swift project. Where the project does not have
+TableTest yet, the *Pre-Check* adds it. A `@TableTest` function runs once for each row of a plain-text table, as Swift Testing tests.
 
 ## Which Part to Read
 
@@ -24,25 +24,34 @@ file this long.
 Before you write a `@TableTest`, check three things. **If one is missing, add it, or in an Xcode
 project tell the user the steps.**
 
+**Stop here when the project has no TableTest and cannot take it**, and use the
+`table-driven-testing` skill with `@Test(arguments:)`:
+
+- the user, or a file such as `CLAUDE.md` or `CONTRIBUTING.md`, rules out new dependencies; or
+- `swift --version` is older than 6.2.
+
+A project that only has `@Test(arguments:)` or XCTest today can take TableTest: go on.
+
 1. **The dependency.** TableTest needs Swift 6.2 or later (Xcode 26), and macOS 13 or iOS 16 or
-   later.
+   later to run the tests.
 
    In a Swift package, `Package.swift` has the package, and the test target has the `TableTest`
-   product. Add what is missing:
+   product. Add the two entries that are marked here:
 
    ```swift
-   // swift-tools-version: 6.2
    let package = Package(
        name: "WasteSorting",
-       platforms: [.macOS(.v14)],
        dependencies: [
-           .package(url: "https://github.com/nchaugen/tabletest-swift.git", from: "0.5.0"),
+           .package(url: "https://github.com/nchaugen/tabletest-swift.git", from: "0.5.0"), // add
        ],
        targets: [
            .target(name: "WasteSorting"),
            .testTarget(
                name: "WasteSortingTests",
-               dependencies: ["WasteSorting", .product(name: "TableTest", package: "tabletest-swift")]
+               dependencies: [
+                   "WasteSorting",
+                   .product(name: "TableTest", package: "tabletest-swift"), // add
+               ]
            ),
        ]
    )
@@ -51,8 +60,19 @@ project tell the user the steps.**
    Write the version as it stands here. `0.5.0` is the lowest release this skill's guidance needs,
    and `from:` takes every later 0.x release, so there is no need to look up the newest one.
 
+   **Change nothing else in `Package.swift`.** Leave out the two `// add` comments. Keep the tools
+   version and the `platforms` that the package has: a test target builds with them, and a change
+   reaches every client of the package. Add the product to a test target only, never to a target
+   that ships.
+
+   **Add the dependency only when you write a table.** One plain `@Test` does not need it.
+
+   **When you add it, say so in your answer**: TableTest is a new dependency, on which test target,
+   and that the shipped code does not depend on it. The user may not expect it.
+
    In an Xcode project, the package is in the project, and the `TableTest` library is linked to the
-   test target, not to the app target. An agent cannot do this step: tell the user to select
+   test target, not to the app target. An agent cannot do this step. Write the tables, and **start
+   your answer with the steps**, because the test target does not compile before them: select
    **File > Add Package Dependencies…**, enter the package URL, and add `TableTest` to the test
    target.
 

@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- **tabletest-swift**: This skill now takes every Swift project, not only a project that has TableTest. It adds [TableTest for Swift](https://github.com/nchaugen/tabletest-swift) to the test target of a Swift package and says so, and gives the menu steps for an Xcode project
+- **table-driven-testing**: Swift goes to the `tabletest-swift` skill. To keep `@Test(arguments:)`, say that the project takes no new dependencies, in the request or in `CLAUDE.md`
+
 ## [1.16.0] - 2026-12-27
 
 ### Changed

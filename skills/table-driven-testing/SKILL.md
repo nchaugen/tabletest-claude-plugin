@@ -1,6 +1,6 @@
 ---
 name: table-driven-testing
-description: Use when writing or converting parameterised, data-driven, or table-driven tests in any non-JVM ecosystem — pytest parametrize (Python), Swift Testing @Test(arguments:), Jest/Vitest test.each, Go table-driven subtests, xUnit [Theory] — or any framework where several scenarios repeat the same assertion logic over different data. Trigger whenever the user wants to test multiple scenarios of one behaviour, even if they don't say "table". Do not use for Java or Kotlin projects — the tabletest skill owns those, including requests phrased as "table-driven tests". Do not use for a Swift project whose tests already use TableTest (a Package.swift that depends on tabletest-swift, or a test file that imports TableTest), or when the user asks for TableTest — the tabletest-swift skill owns those, including requests phrased as "table-driven" or "Swift Testing" tests.
+description: Use when writing or converting parameterised, data-driven, or table-driven tests outside the JVM and Swift — pytest parametrize (Python), Jest/Vitest test.each, Go table-driven subtests, xUnit [Theory] — or any framework where several scenarios repeat the same assertion logic over different data. Trigger whenever the user wants to test multiple scenarios of one behaviour, even if they don't say "table". Do not use for Java or Kotlin projects — the tabletest skill owns those, including requests phrased as "table-driven tests". Do not use for Swift projects — the tabletest-swift skill owns those, including requests phrased as "table-driven", "parameterised" or "Swift Testing" tests. The one exception is a Swift project that has no TableTest and cannot take it, because new dependencies are ruled out or Swift is older than 6.2: use this skill with @Test(arguments:).
 ---
 
 # Table-Driven Testing Skill
@@ -9,7 +9,7 @@ Use this skill when several test scenarios exercise the same behaviour with diff
 
 **Java/Kotlin: stop here.** If the project is Java or Kotlin (Maven/Gradle), use the `tabletest` skill instead — the TableTest library is the target idiom on the JVM, even when the request says "table-driven" or "parameterised" tests.
 
-**Swift with TableTest: stop here.** If the Swift project depends on tabletest-swift, or the user asks for TableTest, use the `tabletest-swift` skill instead — even when the request says "table-driven" or "Swift Testing" tests. A `@TableTest` is a Swift Testing test.
+**Swift: stop here.** If the project is Swift, use the `tabletest-swift` skill instead — it adds the TableTest library where the project does not have it, and a `@TableTest` is a Swift Testing test, even when the request says "table-driven" or "Swift Testing" tests. Stay here for Swift only when the project has no TableTest and cannot take it: the user or the project rules out new dependencies, or `swift --version` is older than 6.2. Then use *Swift Testing (Swift)* below.
 
 ## The Table Model
 
