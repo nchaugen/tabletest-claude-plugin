@@ -1,0 +1,66 @@
+{
+  "skill_name": "table-driven-testing",
+  "iteration": 22,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "721b0de0c167a8f5cc2ec1adbe72faf3c02c5ac6",
+  "skill_digest": "15d6faea384e34d9",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-28T01:35:30.953Z",
+  "evals": [
+    {
+      "id": "eval-32-baggage-fees-py",
+      "name": "baggage fees py",
+      "skill": "table-driven-testing",
+      "fingerprint": "3c0c306d1c19",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 8,
+        "assertions_total": 8,
+        "pass_rate": 1,
+        "failed_assertions": [],
+        "total_tokens": 213090,
+        "duration_ms": 23683,
+        "cost_usd": 0.1986307,
+        "grading_usage": {
+          "input_tokens": 2938,
+          "output_tokens": 294,
+          "total_tokens": 3232,
+          "calls": 1,
+          "cost_usd": 0.008816,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 8,
+    "assertions_total": 8,
+    "pass_rate": 1,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 213090,
+    "total_duration_ms": 23683,
+    "total_cost_usd": 0.1986307,
+    "grading": {
+      "input_tokens": 2938,
+      "output_tokens": 294,
+      "total_tokens": 3232,
+      "calls": 1,
+      "cost_usd": 0.008816,
+      "evals_measured": 1,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}

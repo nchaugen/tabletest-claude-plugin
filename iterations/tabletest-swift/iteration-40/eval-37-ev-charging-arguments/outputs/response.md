@@ -1,0 +1,6 @@
+I converted two of the three tests in `ChargingFeeTests.swift` to `@TableTest` and kept the third as `@Test(arguments:)`. `swift test` passes: 8, 3 and 3 cases. The formatter reports the tables already aligned.
+
+- **Fee per session:** The 8-tuple `sessions` array is now one table with Charger, Minutes and Fee (euros)? columns. All 8 rows are kept. The scenario names say where each row sits in the rule, for example "Last free minute", "End of the first quarter" and "Start of second quarter". The doc comment states the free minutes and the per-charger session maximums, since those constants are private in the app and can't be columns.
+- **Unread meter:** The `zip` of chargers and amounts is now a 3-row table, with scenario names "Slowest tier", "Middle tier" and "Top tier".
+- **Free for five minutes:** I left this as `@Test(arguments: Charger.allCases)`, with a comment saying why. The chargers come from the app, so a charger added later is checked without touching the test. A hand-written table would lose that. The "Last free minute" row also covers the fast charger at 5 minutes.
+- **`Package.swift` unchanged:** It already depends on TableTest, but pins `from: "0.3.0"`. The skill's guidance assumes at least 0.5.0. It built and passed with the version that resolved here, so I left the file alone. If a CI machine resolves an older release, raise that pin.

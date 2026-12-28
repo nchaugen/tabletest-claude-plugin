@@ -1,0 +1,97 @@
+{
+  "skill_name": "tabletest-swift",
+  "iteration": 40,
+  "model": "sonnet",
+  "provider": "anthropic",
+  "grading_model": "claude-sonnet-5-5",
+  "grading_effort": null,
+  "skill_commit": "721b0de0c167a8f5cc2ec1adbe72faf3c02c5ac6",
+  "skill_digest": "7ed50bda4cda9ae9",
+  "generation_auth": "subscription",
+  "timestamp": "2026-12-28T01:36:05.871Z",
+  "evals": [
+    {
+      "id": "eval-37-ev-charging-arguments",
+      "name": "ev charging arguments",
+      "skill": "tabletest-swift",
+      "fingerprint": "8eda0b34d0d6",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 9,
+        "assertions_total": 10,
+        "pass_rate": 0.9,
+        "failed_assertions": [
+          "case-count-kept"
+        ],
+        "total_tokens": 180133,
+        "duration_ms": 34011,
+        "cost_usd": 0.2604786,
+        "grading_usage": {
+          "input_tokens": 3143,
+          "output_tokens": 271,
+          "total_tokens": 3414,
+          "calls": 1,
+          "cost_usd": 0.008996,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "eval-42-dog-daycare-admission",
+      "name": "dog daycare admission",
+      "skill": "tabletest-swift",
+      "fingerprint": "11d66e5007db",
+      "results": {
+        "model": "claude-sonnet-5-5",
+        "assertions_passed": 11,
+        "assertions_total": 12,
+        "pass_rate": 0.9166666666666666,
+        "failed_assertions": [
+          "scenario-names-add-to-the-row"
+        ],
+        "total_tokens": 87655,
+        "duration_ms": 16625,
+        "cost_usd": 0.0805212,
+        "grading_usage": {
+          "input_tokens": 3354,
+          "output_tokens": 292,
+          "total_tokens": 3646,
+          "calls": 1,
+          "cost_usd": 0.009628,
+          "rates_usd_per_mtok": {
+            "input": 2,
+            "output": 10
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "assertions_passed": 20,
+    "assertions_total": 22,
+    "pass_rate": 0.9090909090909091,
+    "errored_evals": [],
+    "truncated_evals": [],
+    "total_tokens": 267788,
+    "total_duration_ms": 50636,
+    "total_cost_usd": 0.3409998,
+    "grading": {
+      "input_tokens": 6497,
+      "output_tokens": 563,
+      "total_tokens": 7060,
+      "calls": 2,
+      "cost_usd": 0.018624,
+      "evals_measured": 2,
+      "rates_usd_per_mtok": {
+        "input": 2,
+        "output": 10
+      },
+      "priced": true
+    }
+  },
+  "model_resolved": "claude-sonnet-5-5",
+  "cost_basis": "cli-list-price-estimate"
+}
